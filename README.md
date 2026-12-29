@@ -1,52 +1,55 @@
-# 宝藏指南
+# Treasure Guide
 
-> 一个纯静态的资源导航目录站点，黑夜模式，自适应 PC / 手机 / 平板。
+> A pure static resource navigation directory, dark mode, responsive across desktop, mobile and tablet.
 
-🔗 在线访问：https://2940866218.github.io/baozang-zhinan/
+🔗 Live site: https://2940866218.github.io/baozang-zhinan/
 
-## 收录分类
+## Categories
 
-- **影视**
-- **二次元**（动漫 / 漫画）
-- **音乐**
-- **阅读**
-- **游戏**
-- **工具箱**
-- **AI 智能**
+- **Movies & TV**
+- **Anime & Manga**
+- **Music**
+- **Reading**
+- **Games**
+- **Toolbox**
+- **AI**
 
-共收录约 395 条资源，每条提供图标、简介与平台 / 类型标签，可按大类、小类筛选并在站内搜索。
+Around 395 resources are listed. Each entry shows an icon, a short intro and platform / type tags. You can filter by major or sub-category and search within the site.
 
-## 站点特点
+## Features
 
-- **纯静态**：单个 `index.html` 内联样式与脚本，无数据库、无后端、无登录注册、无支付与会员、无跨用户数据。
-- **独立详情页**：点击卡片进入整页详情（非弹窗），带返回转场动画。
-- **资源入口**：有独立详情页的资源在详情页提供目标网站直达入口；网盘类资源仅以「网盘」标记提示，不保留原始分发地址。
-- **响应式适配**：默认黑夜模式，桌面、手机、平板三端自适应。
-- **本地素材**：图标与打赏二维码均为随仓库打包的本地文件，不依赖外部图床或对象存储。
+- **Pure static**: a single `index.html` with inline CSS / JavaScript — no database, no backend, no sign-up or login, no payment or membership, and no cross-user data.
+- **Dedicated detail page**: tapping a card opens a full-page detail view (not a popup), with a smooth back transition animation.
+- **Resource entries**: resources with standalone pages provide a direct entry to the target website on the detail page; netdisk-only items are marked as "Netdisk" without retaining the original distribution link.
+- **Responsive layout**: default dark theme that adapts to desktop, phone and tablet.
+- **Local assets**: icons and the donate QR are packaged with this repository; no external image host or object storage is used.
 
-## 收录准则
+## Inclusion Criteria
 
-不高清不收、长期不更新不收、有违规暗广不收、纯收费不收。
+- Not high-definition enough → not included.
+- No longer maintained → not included.
+- Hidden ads or promotions → not included.
+- Pay-only → not included.
 
-## 目录结构
+## Directory Structure
 
 ```
 baozang-zhinan/
-├── index.html            # 站点入口（内联 CSS / JS）
+├── index.html            # Site entry (inline CSS / JS)
 └── assets/
-    ├── icons/            # 软件 / 网站图标（本地 webp）
-    └── donate-qr.jpg     # 打赏二维码
+    ├── icons/            # App / website icons (local webp)
+    └── donate-qr.jpg     # Donate QR code
 ```
 
-## 本地运行
+## Run Locally
 
-纯静态页面，无需构建或安装依赖：直接用浏览器打开 `index.html` 即可浏览；也可部署到任意静态托管（GitHub Pages、Nginx、对象存储等）。
+It is fully static with no build step or dependencies: just open `index.html` directly in a browser. It can also be hosted on any static host (GitHub Pages, Nginx, object storage, etc.).
 
-## 打赏
+## Support
 
-如果这份导航对你有帮助，欢迎支付宝扫码支持，制作不易，感谢认可 🙏
+If this navigation helps you, feel free to scan the QR code via Alipay. Every bit of support is appreciated 🙏
 
 <p align="center">
-  <img src="assets/donate-qr.jpg" alt="支付宝打赏二维码" width="240">
+  <img src="assets/donate-qr.jpg" alt="Alipay donate QR code" width="240">
 </p>
-<p align="center">制作不易 · 求支付宝打赏</p>
+<p align="center">Hard work behind this guide · Alipay support appreciated</p>
