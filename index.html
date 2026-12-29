@@ -1,0 +1,989 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>宝藏指南</title>
+<style>
+:root{
+  --bg:#0f1115; --bg2:#161922; --card:#1d212c; --card2:#242936;
+  --line:#2e3442; --text:#e8ebf0; --text2:#9aa3b2; --text3:#6b7382;
+  --accent:#ff5a3c; --accent2:#ff8a5c; --ok:#35c48a; --warn:#f5a623; --net:#5b8def;
+  --radius:14px; --shadow:0 6px 20px rgba(0,0,0,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+img{max-width:100%;display:block}
+
+/* ===== 顶部品牌 ===== */
+.topbar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1200px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;white-space:nowrap;flex-shrink:0}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.logo>span:last-child{white-space:nowrap}
+.logo small{font-weight:400;color:var(--text2);font-size:12px;margin-left:2px}
+.topbar .spacer{flex:1}
+.search{flex:1;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--text2);font-size:14px;display:flex;align-items:center;gap:8px}
+.search input{background:none;border:none;outline:none;color:var(--text);flex:1;font-size:14px}
+
+/* ===== 分类横滑 ===== */
+.catbar{position:sticky;top:59px;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.cat-scroll{max-width:1200px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-chip{white-space:nowrap;padding:8px 15px;border-radius:20px;background:var(--card);color:var(--text2);font-size:14px;transition:.15s}
+.cat-chip.active{background:var(--accent);color:#fff}
+.cat-chip:active{transform:scale(.96)}
+
+/* ===== 子筛选横滑 ===== */
+.subbar{max-width:1200px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0;scrollbar-width:none}
+.subbar::-webkit-scrollbar{display:none}
+.sub-chip{white-space:nowrap;padding:6px 12px;border-radius:8px;background:var(--bg2);color:var(--text2);font-size:13px}
+.sub-chip.active{background:var(--card2);color:var(--text)}
+
+/* ===== 主内容 ===== */
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.section-title{display:flex;align-items:center;gap:8px;margin:22px 2px 12px;font-size:16px;font-weight:700}
+.section-title::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
+.section-title .count{font-weight:400;color:var(--text3);font-size:12px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:639px){
+  .topbar-inner{padding:10px 12px;gap:8px}
+  .logo{font-size:16px;gap:8px}
+  .logo .mark{width:30px;height:30px;font-size:16px}
+  .search{padding:7px 10px;gap:6px}
+  .link-row{flex-direction:column;align-items:stretch;gap:10px}
+  .lr-actions{width:100%}
+  .lr-actions .btn{flex:1;display:inline-flex;justify-content:center}
+}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;gap:12px;min-width:0;transition:.15s;cursor:pointer}
+.card:active{transform:scale(.98)}
+.card:hover{background:var(--card2);border-color:#3a4252}
+.card .icon{width:46px;height:46px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--accent2);flex-shrink:0;overflow:hidden}
+.icon-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.icon-fb{font-weight:800;font-size:18px;color:var(--accent2)}
+.card .info{flex:1;min-width:0}
+.card .name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .desc{color:var(--text2);font-size:12.5px;margin-top:4px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--bg2);color:var(--text2)}
+.tag.net{background:rgba(245,166,35,.16);color:var(--warn)}
+.tag.plat{background:rgba(91,141,239,.15);color:var(--net)}
+.tag.type{background:var(--bg2);color:var(--text2)}
+/* 软件类型分类色（每类互不相同，卡片标签与详情 chip 共用） */
+.tag.t-movie,.chip.t-movie{background:rgba(255,90,95,.16);color:#ff5a5f}
+.tag.t-ios,.chip.t-ios{background:rgba(251,146,60,.16);color:#fb923c}
+.tag.t-tvbox,.chip.t-tvbox{background:rgba(163,230,53,.16);color:#a3e635}
+.tag.t-read,.chip.t-read{background:rgba(74,222,128,.16);color:#4ade80}
+.tag.t-music,.chip.t-music{background:rgba(45,212,191,.16);color:#2dd4bf}
+.tag.t-tool,.chip.t-tool{background:rgba(34,211,238,.16);color:#22d3ee}
+.tag.t-game,.chip.t-game{background:rgba(56,189,248,.16);color:#38bdf8}
+.tag.t-ai,.chip.t-ai{background:rgba(129,140,248,.16);color:#818cf8}
+.tag.t-manga,.chip.t-manga{background:rgba(192,132,252,.16);color:#c084fc}
+.tag.t-anime,.chip.t-anime{background:rgba(244,114,182,.16);color:#f472b6}
+/* 载体标签：网页 / 接口 / APP 分别用不同的低饱和色（网盘沿用黄色） */
+.tag.med-web,.chip.med-web{background:rgba(154,167,199,.16);color:#9aa7c7}
+.tag.med-api,.chip.med-api{background:rgba(184,161,132,.16);color:#b8a184}
+.tag.med-app,.chip.med-app{background:rgba(143,183,159,.16);color:#8fb79f}
+.tag.med{background:rgba(91,141,239,.15);color:var(--net)}
+.tag.dim{color:var(--text3)}
+
+/* 徽章 */
+.badge{font-size:10px;padding:1px 7px;border-radius:5px;background:var(--ok);color:#062116}
+.badge.net{background:var(--warn);color:#2a1c00}
+
+/* ===== 详情视图（独立整页） ===== */
+.detail-view{max-width:1200px;margin:0 auto;padding:0 16px 60px;animation:detailIn .28s ease}
+@keyframes detailIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.detail-view.leaving{animation:detailOut .26s ease forwards}
+@keyframes detailOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(18px)}}
+.detail-head{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0;display:flex;align-items:center;gap:10px;z-index:2}
+.back{width:34px;height:34px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.detail-body{padding:20px 0 40px}
+.detail-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.d-icon{width:72px;height:72px;border-radius:18px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--accent2);flex-shrink:0;overflow:hidden}
+.d-icon .icon-fb{font-size:28px}
+.d-hero{display:flex;gap:14px;align-items:center}
+.d-head{flex:1;min-width:0}
+.d-name{font-size:20px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.d-sub{color:var(--text2);font-size:13px;margin-top:6px;line-height:1.6}
+.d-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.chip{font-size:11px;padding:3px 9px;border-radius:7px;background:var(--bg2);color:var(--text2)}
+.chip.net{background:rgba(245,166,35,.16);color:var(--warn)}
+.d-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pros-cons{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.pc b{font-size:13px;display:block;margin-bottom:6px}
+.pc .ok{color:var(--ok)}
+.pc .warn{color:var(--warn)}
+.pc ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.pc li{font-size:13.5px;color:var(--text);line-height:1.6;padding-left:16px;position:relative}
+.pc li::before{content:"·";position:absolute;left:4px;color:var(--text3)}
+.d-block{margin-top:20px}
+.d-block h4{font-size:13px;color:var(--text3);margin-bottom:8px;font-weight:600}
+.d-block p{font-size:14px;line-height:1.7;color:var(--text)}
+.link-list{display:flex;flex-direction:column;gap:10px}
+.entry-wrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.entry-wrap .link-list{flex:1;min-width:0}
+.donate-card{flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.donate-card img{width:120px;height:120px;border-radius:8px;display:block}
+.donate-caption{margin-top:8px;display:inline-block;padding:5px 10px;border-radius:8px;background:rgba(245,166,35,.16);color:var(--warn);font-size:12px;font-weight:600;text-align:center;line-height:1.5}
+.link-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.link-row .lr-name{font-size:14px;font-weight:600}
+.link-row .lr-desc{font-size:12px;color:var(--text2);margin-top:3px}
+.link-row .lr-url{font-size:12px;color:var(--text3);margin-top:4px;word-break:break-all;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.link-row .lr-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.net-btns{display:flex;flex-wrap:wrap;gap:10px}
+.net-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap}
+.net-btn svg{width:16px;height:16px;flex-shrink:0}
+.net-btn.quark{background:linear-gradient(135deg,#ff8a3c,#ff5a3c)}
+.net-btn.baidu{background:#3f7bd9}
+.net-btn:disabled{cursor:not-allowed;opacity:.92}
+.btn{padding:8px 14px;border-radius:9px;font-size:13px;background:var(--accent);color:#fff;white-space:nowrap}
+.btn.ghost{background:var(--card2);color:var(--text2)}
+.btn.disabled{background:var(--bg2);color:var(--text3);cursor:not-allowed}
+.code-box{background:#0b0d12;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12.5px;color:var(--text2);word-break:break-all;font-family:ui-monospace,Consolas,monospace;line-height:1.6}
+.copy-btn{margin-top:8px;color:var(--net);font-size:12.5px}
+
+/* iOS 档案表 */
+.ios-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:14px}
+.ios-card .row{display:flex;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.ios-card .row:last-child{border-bottom:none}
+.ios-card .k{color:var(--text3);width:82px;flex-shrink:0}
+.ios-card .v{flex:1;color:var(--text);line-height:1.55}
+.ios-card .v a{color:var(--net)}
+.stars{color:var(--warn);letter-spacing:1px}
+
+/* 空态 */
+.empty{text-align:center;color:var(--text3);padding:50px 20px;font-size:14px}
+
+/* 页脚 */
+footer{max-width:1200px;margin:30px auto 0;padding:24px 16px;border-top:1px solid var(--line);color:var(--text3);font-size:12px;line-height:1.8}
+.note{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--text2);font-size:12.5px;line-height:1.7;margin:16px 2px}
+.note b{color:var(--warn)}
+/* 隐藏预览壳注入的顶部工具栏 / AI 水印 / 评论挂件（iframe + 直接挂载节点 + shadow DOM） */
+iframe#miaoda-html-comment,iframe[src*="comment.doubao"],iframe[src*="comment.feishu"],iframe[src*="comment.doubao.link"],
+.ccm-header-shell,.ccm-header,.ccm-header-main,.ccm-header-actions,.ccm-header-restore,.ccm-header-watermark,.ccm-header-watermark-brand,
+[class*="ccm-header"],[class*="ccm-"]{display:none!important;width:0!important;height:0!important;border:0!important;overflow:hidden!important;position:absolute!important;left:-99999px!important}
+</style>
+</head>
+<body>
+
+<!-- 列表视图 -->
+<div id="listView">
+  <!-- 顶部 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo"><span class="mark">宝</span><span>宝藏指南</span></div>
+      <div class="spacer"></div>
+      <div class="search">🔍<input id="searchInput" placeholder="搜索软件 / 网站…"></div>
+    </div>
+  </header>
+
+  <!-- 分类 -->
+  <nav class="catbar"><div class="cat-scroll" id="catScroll"></div></nav>
+  <!-- 子筛选 -->
+  <div class="subbar" id="subBar"></div>
+
+  <!-- 内容 -->
+  <main class="wrap" id="main"></main>
+
+  <footer>
+    <div>本站为导航目录原型，详情页为自有展示；无独立详情页的资源在详情页提供目标网站直达入口，网盘/蓝奏类资源仅以"网盘"标记提示，不保留原始分发地址；广告、合作推荐、拉新口令、优惠券及导流位均已剔除。</div>
+    <div style="margin-top:6px">收录准则：不高清不收、长期不更新不收、有违规暗广不收、纯收费不收。</div>
+  </footer>
+</div>
+
+<!-- 详情视图（独立整页，非弹窗） -->
+<section id="detail" class="detail-view" hidden></section>
+
+<script>
+/* ============ 数据 ============
+   字段: n 名称, d 简介, p 平台标签, u 外链(null=网盘/无直达), net 是否网盘, grp 分组, star 评分, meta 额外档案
+   net=true 的条目不保留网盘 URL，按钮置灰
+*/
+/* 大类导航：每个大类下挂原有细分小类（DATA 原始分类键） */
+const MAJORS = [
+  {id:"movie", name:"影视",   cats:["video"]},
+  {id:"anime", name:"二次元", cats:["anime"]},
+  {id:"music", name:"音乐",   cats:["music"]},
+  {id:"read",  name:"阅读",   cats:["read"]},
+  {id:"game",  name:"游戏",   cats:["game"]},
+  {id:"tool",  name:"工具箱", cats:["tool"]},
+  {id:"ai",    name:"AI智能", cats:["ai"]},
+];
+const majorCats = id=> (MAJORS.find(m=>m.id===id)||MAJORS[0]).cats;
+
+/* 软件类型标签（内容分类） */
+const TYPE_BY_CAT={video:"影视",music:"音乐",read:"阅读",game:"游戏",ai:"AI智能",tool:"工具",ios:"伪装APP"};
+function entryType(cat, grp){
+  if(cat==="anime") return (grp||"").includes("漫画")?"漫画":"动漫";
+  return TYPE_BY_CAT[cat]||"资源";
+}
+function typeCls(cat, grp){
+  switch(cat){
+    case "video": return "t-movie";
+    case "anime": return (grp||"").includes("漫画")?"t-manga":"t-anime";
+    case "music": return "t-music";
+    case "read": return "t-read";
+    case "game": return "t-game";
+    case "ai": return "t-ai";
+    case "tool": return "t-tool";
+    case "ios": return "t-ios";
+    default: return "t-movie";
+  }
+}
+/* 载体类型标签：网页 / 网盘 / 接口 */
+function isNet(it){ return it.net || (!!it.u && it.u.indexOf("/site/")>-1); }
+function mediumCls(m){
+  if(m==="接口") return "med-api";
+  if(m==="APP") return "med-app";
+  if(m==="网页") return "med-web";
+  return "";
+}
+function entryMedium(it, cat){
+  if(isNet(it)) return "网盘";
+  if(cat==="ios") return "APP";
+  return "网页";
+}
+
+const DATA = {
+/* ---------------- 影视 ---------------- */
+video:[
+ {grp:"视频APP", items:[
+  {n:"影视仓",p:["TV","安卓"],u:"https://yinghezhinan.com/site/yingshicang/",d:"TV/安卓双端影视容器，可自行配置接口"},
+  {n:"TVBox",p:["TV","安卓"],u:"https://yinghezhinan.com/site/tvbox/",d:"开源免费电视盒子客户端，支持自定义接口"},
+  {n:"ZY Player",p:["Windows","macOS"],u:"https://yinghezhinan.com/site/zyplayer/",d:"桌面端影视播放器"},
+  {n:"MyDouyin",p:["TV","安卓","iOS","Windows","macOS"],u:"https://yinghezhinan.com/site/mydouyin/",d:"多端短视频类客户端"},
+  {n:"HGTV",p:["TV","安卓"],u:"https://yinghezhinan.com/site/hgtv/",d:"电视端影视APP"},
+  {n:"心动视界",p:["安卓"],u:"https://yinghezhinan.com/site/xindongshijie/",d:"安卓追剧APP"},
+  {n:"小鹿快看",p:["安卓","iOS"],u:"https://yinghezhinan.com/site/xiaolukuaikan/",d:"追剧/漫剧APP，4K画质，支持缓存投屏"},
+  {n:"猫猫影视",p:["安卓"],u:"https://yinghezhinan.com/site/maomaoyingshi/",d:"电视直播，支持投屏/缓存/弹幕"},
+  {n:"趣看秒播TV",p:["TV"],u:"https://yinghezhinan.com/site/qukanmiaobo/",d:"电视端秒播APP"},
+  {n:"爱电影",p:["安卓"],u:"https://yinghezhinan.com/site/aidianying/",d:"安卓电影APP"},
+  {n:"咕噜咕噜",p:["安卓"],u:"https://yinghezhinan.com/site/gulugulu4k/",d:"安卓4K影视APP"},
+  {n:"幕悦时光",p:["安卓"],u:"https://yinghezhinan.com/site/muyueshiguang/",d:"安卓追剧APP"},
+  {n:"剧迷TV",p:["TV","安卓"],u:"https://yinghezhinan.com/site/jumitv/",d:"TV/安卓追剧APP"},
+  {n:"蛋播星球",p:["安卓","Windows","macOS"],u:"https://yinghezhinan.com/site/danboxingqiu/",d:"多端影视APP"},
+  {n:"4K影视",p:["安卓"],u:"https://yinghezhinan.com/site/4kyingshi-2/",d:"安卓4K线路影视APP"},
+  {n:"UZ影视",p:["安卓","iOS","Windows","macOS"],u:"https://yinghezhinan.com/site/uzyingshi/",d:"多端影视APP"},
+  {n:"泰圈",p:["安卓"],u:"https://yinghezhinan.com/site/taiquan/",d:"安卓追剧APP"},
+  {n:"大师兄影视",p:["安卓","iOS"],u:"https://yinghezhinan.com/site/dashixiongyingshi/",d:"多端影视，支持投屏/缓存/弹幕"},
+  {n:"小企鹅",p:["iOS"],u:"https://yinghezhinan.com/site/xiaoqie/",d:"iOS 第三方客户端，可自定义源"},
+  {n:"追剧达人",p:["安卓","iOS"],u:"https://yinghezhinan.com/site/zhuijudaren/",d:"双端追剧APP"},
+  {n:"小柠檬",p:["安卓","iOS"],u:"https://yinghezhinan.com/site/xiaoningmeng/",d:"双端影视APP"},
+  {n:"松子影视",p:["安卓","iOS"],u:"https://yinghezhinan.com/site/songziyingshi/",d:"双端影视APP"},
+  {n:"小柚子",p:["安卓","iOS"],u:"https://yinghezhinan.com/site/xiaoyouzi-app/",d:"双端影视APP，支持平板"},
+  {n:"追剧喵",p:["安卓","iOS"],u:"https://yinghezhinan.com/site/zhuijumiao/",d:"双端追剧APP"},
+  {n:"宝盒TV",p:["TV","安卓"],u:"https://yinghezhinan.com/site/baohetv/",d:"TV/安卓影视APP"},
+  {n:"星空漫剧",p:["安卓"],u:"https://yinghezhinan.com/site/xingkongmanju/",d:"漫剧APP"},
+  {n:"拾光集",p:["TV","安卓","Windows"],u:"https://yinghezhinan.com/site/shiguangji/",d:"聚合多源：漫画/小说/听书/视频"},
+  {n:"爱看",p:["安卓","Windows","macOS"],u:"https://yinghezhinan.com/site/aikan/",d:"聚合多源：小说/漫画/视频"},
+ ]},
+ {grp:"在线看", items:[
+  {n:"看看记",p:["网页"],u:"https://www.kankanji.pro/",d:"全网资源 / 多条蓝光线路"},
+  {n:"注视影视",p:["网页"],u:"https://icedespair.github.io/",d:"全网资源 / 独家线路"},
+  {n:"No视频",p:["网页"],u:"https://www.novipnoad.uk/",d:"海外影片 / 独家线路"},
+  {n:"西瓜影院",p:["网页"],u:"https://www.xiguadh.com/",d:"全网资源"},
+  {n:"LIBVIO",p:["网页"],u:"https://www.libvio.io/",d:"海外影片 / 独家线路"},
+  {n:"厂长资源",p:["网页"],u:"https://www.cz4k.com/",d:"全网资源 / 独家线路"},
+  {n:"爱壹帆",p:["网页"],u:"https://yinghezhinan.com/site/aiyifan/",d:"全网资源 / 仅限海外用户"},
+  {n:"VIP视频解析接口",p:["网页"],u:"https://yinghezhinan.com/site/vipshipinjiexi/",d:"在线解析"},
+  {n:"番茄酱影视",p:["网页"],u:"https://fanqe.cc/",d:"全网资源 / 弹幕视频"},
+  {n:"爱追剧",p:["网页"],u:"https://www.aizj.pro/",d:"全网资源"},
+  {n:"云播TV",p:["网页"],u:"https://www.yunbo.net/",d:"全网资源 / 弹幕视频 / 网盘",net:true},
+  {n:"茶杯虎",p:["网页"],u:"https://cuptgr.com/",d:"全网资源"},
+  {n:"洛雪TV",p:["网页"],u:"https://tv.lxyy.club/",d:"全网影片 / 弹幕视频"},
+  {n:"酷影聚",p:["网页"],u:"https://kyj1.cc/",d:"全网资源 / 弹幕视频"},
+  {n:"影视大全",p:["网页"],u:"https://yingshidaquan.top/",d:"全网资源"},
+  {n:"剧踪影院",p:["网页"],u:"https://www.juzong01.me/",d:"全网资源 / 一起看"},
+  {n:"movtor",p:["网页"],u:"https://movtor.com/",d:"海外电影"},
+  {n:"爱电影",p:["网页"],u:"http://ivdy.com/",d:"全网资源 / 独家线路"},
+  {n:"太乙电影",p:["网页"],u:"https://ww96.taiee.xyz/",d:"全网资源 / 弹幕视频"},
+  {n:"低调影视",p:["网页"],u:"https://ddys.app/",d:"海外电影、电视剧、动漫为主的在线网站"},
+  {n:"凡客TV",p:["网页"],u:"https://fktv.me/",d:"独家线路 / 全网资源 · 体育直播"},
+  {n:"樱花漫剧",p:["网页"],u:"https://yhmanju.com/",d:"短剧 · 漫剧"},
+  {n:"PPnix",p:["网页"],u:"https://www.ppnix.com/",d:"全网影片"},
+  {n:"AnyShort",p:["网页"],u:"https://anyshort.net/zh-Hant/",d:"短剧 / 中国 · 海外"},
+  {n:"找剧",p:["网页"],u:"https://zhaoju1.com/",d:"全网资源 / 弹幕视频"},
+  {n:"追影",p:["网页"],u:"https://zhuiying3.cc/",d:"全网资源"},
+  {n:"金牌影院",p:["网页"],u:"https://jpyy2.com/",d:"全网资源 / 独家线路"},
+  {n:"歪比巴卜",p:["网页"],u:"https://wbbb1.com/",d:"全网资源 / 弹幕视频"},
+  {n:"IFN影视",p:["网页"],u:"https://cn1.ifn.watch/",d:"全网资源 / 独家线路"},
+  {n:"毒舌电影",p:["网页"],u:"https://www.dushe1.app/",d:"全网资源"},
+  {n:"4K影视",p:["网页"],u:"https://www.4kvms.com/",d:"全网资源 / 独家线路"},
+ ]},
+ {grp:"网盘 / 磁力搜索", items:[
+  {n:"片库",p:["网页"],u:"https://4k01.pianku.online/",d:"全网资源 / 网盘 · 磁力链接",net:true},
+  {n:"全盘搜索",p:["网页"],u:"https://quanpan.xyz/",d:"磁力链接 / 夸克·百度·迅雷·UC",net:true},
+  {n:"GYing",p:["网页"],u:"https://www.xn--ykq321c.com/",d:"磁力链接 · 网盘 · 在线看",net:true},
+  {n:"BD影视",p:["网页"],u:"https://www.juhebd.com/",d:"磁力链接 / 夸克·迅雷",net:true},
+  {n:"爱努努",p:["网页"],u:"https://video.ainunu.com/",d:"磁力链接 / 夸克·百度·迅雷",net:true},
+  {n:"SeedHub",p:["网页"],u:"https://sidhub.cc/",d:"磁力链接 / 夸克·百度·迅雷",net:true},
+  {n:"POMO 4K",p:["网页"],u:"https://pomo.mom/",d:"磁力链接 / 夸克网盘",net:true},
+  {n:"美剧粉",p:["网页"],u:"https://www.mjf2020.com/",d:"磁力链接 / 海外影片",net:true},
+  {n:"人人影视分享站",p:["网页"],u:"https://yyets.click/search",d:"磁力链接 · 网盘",net:true},
+  {n:"盘搜",p:["网页"],u:"https://so.252035.xyz/",d:"磁力链接 / 夸克·百度·迅雷·UC",net:true},
+  {n:"盘友圈",p:["网页"],u:"https://panyq.com/",d:"夸克·百度·迅雷·阿里",net:true},
+  {n:"宅男资源库",p:["网页"],u:"https://znkanpian.top/",d:"夸克·迅雷",net:true},
+  {n:"云瑶盘搜",p:["网页"],u:"https://yunyaoso.xyz/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"云盘搜",p:["网页"],u:"https://ypsou.cc/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"OO搜盘",p:["网页"],u:"https://oosopan.com/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"剧荒",p:["网页"],u:"https://pan.juhuang.xyz/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"海搜",p:["网页"],u:"https://haisou.cc/",d:"夸克·百度·迅雷·UC·等",net:true},
+  {n:"人人电影",p:["网页"],u:"https://www.rrdynb.top/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"爱盼",p:["网页"],u:"https://aipan.win/",d:"夸克网盘",net:true},
+  {n:"Showpaw",p:["网页"],u:"https://www.showpaw.xyz/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"米字型资源网",p:["网页"],u:"https://mizixing.com/",d:"夸克网盘 · 迅雷网盘",net:true},
+  {n:"库库光影",p:["网页"],u:"https://kkgy.cc/",d:"夸克/迅雷/百度/UC/天翼/115 影片搜索",net:true},
+  {n:"泽索搜",p:["网页"],u:"https://zreso.cn/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"盘搜",p:["网页"],u:"http://pansou.top/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"全球纪录片数据库",p:["网页"],u:"https://dao-fire.com/",d:"纪录片 / 百度网盘",net:true},
+  {n:"JJ搜",p:["网页"],u:"https://www.jjsou.com/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"团长资源",p:["网页"],u:"https://trex.tzfile.com/",d:"夸克网盘 · 百度网盘",net:true},
+  {n:"GGPan",p:["网页"],u:"https://ggpan.com/",d:"夸克网盘",net:true},
+  {n:"KK小站",p:["网页"],u:"https://www.pioz.cn/",d:"夸克网盘",net:true},
+  {n:"剧多多",p:["网页"],u:"https://www.judodo.cn/",d:"夸克网盘",net:true},
+  {n:"热剧搜索",p:["网页"],u:"https://rejusou.com/",d:"夸克网盘 · 百度网盘",net:true},
+  {n:"肥猫追剧",p:["网页"],u:"https://mao.souldebug.com/",d:"夸克网盘",net:true},
+  {n:"A控屋",p:["网页"],u:"https://akongwu.com/",d:"恐怖影片 / 夸克·迅雷",net:true},
+  {n:"影视搜",p:["网页"],u:"https://yingshi.xyz/",d:"夸克·百度·迅雷·UC",net:true},
+  {n:"TV搜",p:["网页"],u:"https://www.tvso.uk/",d:"夸克网盘",net:true},
+  {n:"无名小卒",p:["网页"],u:"https://wmxz.click/",d:"磁力链接 / 夸克·百度·迅雷·UC",net:true},
+ ]},
+ {grp:"网盘短剧", items:[
+  {n:"全客看剧指南",p:["网页"],u:"https://www.quanks.cn/",d:"夸克短剧资源分享网站",net:true},
+  {n:"清欢短剧",p:["网页"],u:"https://www.earxo.com/",d:"以夸克网盘资源为主的短剧下载站",net:true},
+  {n:"短剧资源网",p:["网页"],u:"https://djzyw.com/",d:"以夸克网盘分享为主的短剧网站",net:true},
+  {n:"好搜短剧屋",p:["网页"],u:"https://www.duanjuwu.cn/",d:"专注夸克短剧资源的网盘搜索引擎",net:true},
+  {n:"短剧查查网",p:["网页"],u:"https://duanjuchacha.com/",d:"专注夸克网盘的短剧资源网站",net:true},
+  {n:"黑豆短剧",p:["网页"],u:"https://www.hddj.cc/",d:"全网短剧资源下载（夸克网盘）",net:true},
+  {n:"我能搜",p:["网页"],u:"https://www.wnsearch.top/",d:"以夸克网盘为主的影音资源站",net:true},
+  {n:"短剧库",p:["网页"],u:"https://duanjuku.top/",d:"专注国产短剧",net:true},
+  {n:"爱短剧",p:["网页"],u:"https://dj.tvku.vip/",d:"以夸克网盘为主的短剧分享站",net:true},
+  {n:"天天短剧库",p:["文档"],u:null,d:"夸克网盘的影视资源分享文档",net:true},
+ ]},
+ {grp:"影视字幕", items:[
+  {n:"SubHD",p:["网页"],u:"https://subhd.tv/",d:"专业的字幕下载分享平台"},
+  {n:"字幕库",p:["网页"],u:"https://zimuku.org/",d:"网友分享的影视字幕文件"},
+  {n:"射手网(伪)",p:["网页"],u:"https://assrt.net/",d:"射手网镜像，老牌字幕网站"},
+  {n:"33台词",p:["网页"],u:"https://33.agilestudio.cn/",d:"通过台词找到影片，可二次加工"},
+  {n:"找台词",p:["网页"],u:"https://zhaotaici.cn/",d:"根据一段台词找到影片"},
+  {n:"QuoDB",p:["网页"],u:"https://www.quodb.com/",d:"英文台词搜索引擎"},
+ ]},
+],
+
+/* ---------------- 二次元 ---------------- */
+anime:[
+ {grp:"动漫", items:[
+  {n:"AniCh动漫弹幕网",p:["网页"],u:"https://yinghezhinan.com/site/anich/",d:"弹幕视频 / 国漫·日漫·美漫·韩漫"},
+  {n:"Animeko",p:["网页"],u:"https://yinghezhinan.com/site/animeko/",d:"聚合多源 / 弹幕视频"},
+  {n:"Kazumi",p:["安卓"],u:"https://yinghezhinan.com/site/kazumi-app/",d:"自定义动漫源 / 弹幕视频"},
+  {n:"动漫共和国",p:["网页"],u:"https://yinghezhinan.com/site/dmghg/",d:"弹幕视频 / 国漫·日漫·美漫·韩漫"},
+  {n:"heibai弹幕",p:["网页"],u:"https://yinghezhinan.com/site/heibaidanmu/",d:"弹幕视频 / 国漫·日漫·美漫·韩漫"},
+  {n:"Nivii动漫",p:["网页"],u:"https://yinghezhinan.com/site/nivii/",d:"聚合多源 / 弹幕视频"},
+  {n:"囧次元",p:["网页"],u:"https://yinghezhinan.com/site/jiongciyuan/",d:"弹幕视频 / 国漫·日漫·美漫·韩漫"},
+  {n:"Animius",p:["网页"],u:"https://yinghezhinan.com/site/animius/",d:"聚合多源 / 弹幕视频"},
+  {n:"Lanerc",p:["网页"],u:"https://yinghezhinan.com/site/lanerc/",d:"日本动漫 / 弹幕视频"},
+  {n:"Omofun",p:["网页"],u:"https://yinghezhinan.com/site/omofun/",d:"弹幕视频 / 国漫·日漫·美漫·韩漫"},
+  {n:"漫闪",p:["网页"],u:"https://yinghezhinan.com/site/manshan/",d:"弹幕视频 / 国漫·日漫"},
+  {n:"次元城动画",p:["网页"],u:"https://yinghezhinan.com/site/ciyuancheng/",d:"日本动漫"},
+  {n:"青空次元",p:["网页"],u:"https://yinghezhinan.com/site/qingkongciyuan/",d:"国漫·日漫·美漫·韩漫"},
+  {n:"AuvFun",p:["网页"],u:"https://yinghezhinan.com/site/auvfun/",d:"聚合多源 / 弹幕视频"},
+  {n:"牛番",p:["网页"],u:"https://yinghezhinan.com/site/oxfun/",d:"国漫·日漫·美漫·韩漫"},
+  {n:"AFAN",p:["安卓"],u:"https://yinghezhinan.com/site/afun/",d:"自定义动漫源 · 安装即用"},
+  {n:"恋漫",p:["网页"],u:"https://yinghezhinan.com/site/lianman/",d:"日本 / 动漫·漫画·ASMR"},
+  {n:"vivyTV",p:["网页"],u:"https://vivyv.com/",d:"聚合多源 / 日本动漫"},
+  {n:"动漫领域",p:["网页"],u:"https://ani.dmly.me/",d:"聚合多源 / 弹幕视频"},
+  {n:"佩可爱动漫",p:["网页"],u:"https://ani.pekolove.net/",d:"日本动漫"},
+  {n:"喵次元动画",p:["网页"],u:"https://www.miaocy.cc/",d:"日本动漫"},
+  {n:"西瓜卡通",p:["网页"],u:"https://www.cnxgct.com/",d:"国漫·日漫·美漫·韩漫"},
+  {n:"白鸟社",p:["网页"],u:"https://bainiaoshe.com/",d:"日本 / 动漫·漫画·轻小说"},
+  {n:"粤漫之家",p:["网页"],u:"https://www.ymvid.com/",d:"粤语配音"},
+  {n:"PiliPlus",p:["安卓"],u:"https://yinghezhinan.com/site/piliplus/",d:"哔哩哔哩第三方客户端"},
+  {n:"漫星人",p:["网页"],u:"https://www.animestar.fun/",d:"动漫在线观看"},
+  {n:"动漫窝",p:["网页"],u:"https://www.dongmanwo.com/",d:"动漫在线观看"},
+ ]},
+ {grp:"漫画", items:[
+  {n:"雨鹿阅读",p:["安卓"],u:"https://yinghezhinan.com/site/yuluyuedu/",d:"聚合多源 / 小说·漫画"},
+  {n:"Breeze",p:["安卓"],u:"https://yinghezhinan.com/site/breeze/",d:"自定义漫画源 · 安装即用"},
+  {n:"有漫",p:["网页"],u:"https://yinghezhinan.com/site/youman/",d:"漫画 · 漫剧"},
+  {n:"Cmbok",p:["安卓"],u:"https://yinghezhinan.com/site/cmbok/",d:"阅读器 / 漫画·zlib图书"},
+  {n:"轻漫岛",p:["安卓"],u:"https://yinghezhinan.com/site/qingmandao/",d:"安装即用 / 国漫·日漫·美漫"},
+  {n:"挽离漫画",p:["安卓"],u:"https://yinghezhinan.com/site/wanlimanhua/",d:"聚合多源 · 安装即用"},
+  {n:"VeneraNext",p:["安卓"],u:"https://yinghezhinan.com/site/venera-next/",d:"自定义漫画源"},
+  {n:"栗子漫画",p:["安卓"],u:"https://yinghezhinan.com/site/lizimanhua/",d:"安装即用 / 国漫·日漫·美漫"},
+  {n:"酷漫星",p:["安卓"],u:"https://yinghezhinan.com/site/kumanxing/",d:"安装即用 / 国漫·日漫·美漫"},
+  {n:"漫小社",p:["安卓"],u:"https://yinghezhinan.com/site/manxiaoshe/",d:"安装即用 / 国漫·日漫·美漫"},
+  {n:"漫匣",p:["安卓"],u:"https://yinghezhinan.com/site/manxia/",d:"聚合多源 · 安装即用"},
+  {n:"芝士漫画",p:["安卓"],u:"https://yinghezhinan.com/site/zhishimanhua/",d:"自定义动漫源"},
+  {n:"包子漫画",p:["网页"],u:"https://yinghezhinan.com/site/baozimanhua/",d:"国漫·日漫·美漫·韩漫"},
+  {n:"菠萝漫画",p:["安卓"],u:"https://yinghezhinan.com/site/boluomanhua/",d:"安装即用 / 国漫·日漫·美漫·韩漫"},
+  {n:"MYCOMIC",p:["网页"],u:"https://mycomic.com/cn/",d:"国漫·日漫·美漫·韩漫"},
+  {n:"拷贝漫画",p:["网页"],u:"https://www.copy4000.com/",d:"日本漫画"},
+  {n:"G站漫画",p:["网页"],u:"https://godamh.com/",d:"国漫·日漫·美漫·韩漫"},
+  {n:"Mihon",p:["安卓"],u:"https://yinghezhinan.com/site/mihon/",d:"自定义漫画源"},
+  {n:"简耽",p:["网页"],u:"https://yinghezhinan.com/site/jiandanmanhua/",d:"耽美漫画"},
+  {n:"Komiic漫画",p:["网页"],u:"https://komiic.cc/",d:"日本漫画"},
+  {n:"漫本",p:["网页"],u:"https://www.manben.com/",d:"中国漫画"},
+  {n:"漫自由",p:["网页"],u:"https://mheee.com/",d:"下载 / 日漫·美漫·韩漫·国漫",net:true},
+  {n:"Kox.moe",p:["网页"],u:"https://kox.moe/",d:"下载 / 国漫·日漫·美漫·韩漫",net:true},
+ ]},
+ {grp:"二次元下载", items:[
+  {n:"ACG.RIP",p:["网页"],u:"https://acg.rip/",d:"日漫 · 日剧"},
+  {n:"动漫花园同步站",p:["网页"],u:"https://dongmanhuayuan.myheartsite.com/",d:"日漫·漫画·日剧"},
+  {n:"Anime Garden",p:["网页"],u:"https://garden.onekuma.cn/",d:"日漫·漫画·日剧"},
+  {n:"菲特动漫",p:["网页"],u:"https://fitacg.com/",d:"日漫下载"},
+  {n:"蜜柑计划",p:["网页"],u:"https://mikanime.tv/",d:"日漫下载"},
+  {n:"诸神字幕组",p:["网页"],u:"https://subs.kamigami.org/",d:"日漫·漫画·纪录片"},
+ ]},
+ {grp:"追番神器", items:[
+  {n:"番计划",p:["网页"],u:"https://fanjihua.com/",d:"可定制个人追番表 / 国漫·日漫"},
+  {n:"trace.moe",p:["网页"],u:"https://trace.moe/",d:"以图搜漫 / 日漫"},
+  {n:"Bangumi番组计划",p:["网页"],u:"https://bangumi.tv/",d:"ACG二次元社区"},
+  {n:"SauceNAO",p:["网页"],u:"https://saucenao.com/",d:"以图搜漫 / 国漫·日漫·美漫"},
+  {n:"Dialogue.moe",p:["网页"],u:"https://dialogue.moe/",d:"动漫台词对白搜索"},
+  {n:"番组放送",p:["网页"],u:"https://bgmlist.com/",d:"日漫追番表"},
+ ]},
+],
+
+/* ---------------- 音乐 ---------------- */
+music:[
+ {grp:"在线听歌", items:[
+  {n:"洛雪音乐",p:["安卓"],u:"https://yinghezhinan.com/site/luoxueyinyue/",d:"自定义音源 / 试听·下载"},
+  {n:"PisaMusic",p:["安卓"],u:"https://yinghezhinan.com/site/pisamusic/",d:"安装即用 / 试听·批量下载"},
+  {n:"青听音乐",p:["安卓"],u:"https://yinghezhinan.com/site/qingting-yinyue/",d:"自定义音源 / 试听·批量下载·MV"},
+  {n:"GumanMusic",p:["安卓"],u:"https://yinghezhinan.com/site/gumanmusic/",d:"自定义音源 / 试听·下载"},
+  {n:"极光音乐TV",p:["TV"],u:"https://yinghezhinan.com/site/prismaura/",d:"电视端 · 自定义音源"},
+  {n:"星河音乐TV",p:["TV"],u:"https://yinghezhinan.com/site/xingheyinyue/",d:"电视端 · 安装即用"},
+  {n:"Any Listen",p:["安卓"],u:"https://yinghezhinan.com/site/any-listen/",d:"自定义音源 / 试听·下载"},
+  {n:"元力音乐",p:["安卓"],u:"https://yinghezhinan.com/site/yuanliyinyue/",d:"自定义音源 / 试听·下载"},
+  {n:"LX Music TV",p:["TV"],u:"https://yinghezhinan.com/site/lx-music-tv/",d:"电视端 · 安装即用"},
+  {n:"鸭鸭歌游记",p:["网页"],u:"https://yinghezhinan.com/site/yayageyouji/",d:"世界儿歌库 · 0-4岁"},
+  {n:"Fly音乐-Plus",p:["安卓"],u:"https://yinghezhinan.com/site/flymusic-plus/",d:"安装即用 / 试听·MV·下载"},
+  {n:"魔力音乐",p:["网页"],u:"https://yy.juhuang.xyz/",d:"聚合多源 · 试听"},
+  {n:"GD音乐台",p:["网页"],u:"https://music.gdstudio.org/",d:"国内外10+平台 / 试听·下载"},
+  {n:"Ceru Music",p:["安卓"],u:"https://yinghezhinan.com/site/ceru-music/",d:"自定义音源 / 试听·下载"},
+  {n:"Otter Music",p:["安卓"],u:"https://yinghezhinan.com/site/otter-music/",d:"安装即用 / 试听·批量下载"},
+  {n:"EchoMusic",p:["安卓"],u:"https://yinghezhinan.com/site/echomusic/",d:"酷狗音乐 / 试听"},
+  {n:"MoeKoe Music",p:["安卓"],u:"https://yinghezhinan.com/site/moekoe-music/",d:"酷狗音乐 · 试听"},
+  {n:"MD3Music",p:["安卓"],u:"https://yinghezhinan.com/site/md3music/",d:"酷狗概念版 / 试听·MV"},
+  {n:"KA music",p:["安卓"],u:"https://yinghezhinan.com/site/ka-music/",d:"酷狗概念版 / 试听"},
+  {n:"Biu",p:["安卓"],u:"https://yinghezhinan.com/site/biu/",d:"BiliBili / 试听·批量下载"},
+  {n:"奇酷音乐",p:["安卓"],u:"https://yinghezhinan.com/site/qikuyinyue/",d:"安装即用 / 试听·下载"},
+  {n:"SPlayer",p:["安卓"],u:"https://yinghezhinan.com/site/splayer/",d:"网易云 / 试听·MV观看"},
+  {n:"YesPlayMusic",p:["网页"],u:"https://yinghezhinan.com/site/yesplaymusic/",d:"网易云 / 试听·MV观看"},
+  {n:"一隅听音",p:["安卓"],u:"https://yinghezhinan.com/site/yiyutingyin/",d:"自定义音源 / 试听·批量下载"},
+  {n:"Alger Music",p:["安卓"],u:"https://yinghezhinan.com/site/alger-music/",d:"自定义音源 / 试听·下载"},
+  {n:"MusicFree",p:["安卓"],u:"https://yinghezhinan.com/site/musicfree/",d:"自定义音源 / 试听·下载"},
+  {n:"哔哔音乐",p:["安卓"],u:"https://yinghezhinan.com/site/bb-music/",d:"BiliBili / 试听·下载"},
+ ]},
+ {grp:"无损音乐下载", items:[
+  {n:"猩球音乐",p:["网页"],u:"https://yinghezhinan.com/site/xingqiuyinyue/",d:"直链下载"},
+  {n:"musicDownload",p:["网页"],u:"https://yinghezhinan.com/site/music-download/",d:"批量下载 / 10+平台曲库"},
+  {n:"音阅",p:["网页"],u:"https://yinghezhinan.com/site/yinyue/",d:"下载 / 歌曲·歌词·封面"},
+  {n:"QQ音速网",p:["网页"],u:"https://www.yinwe.com/",d:"直链下载"},
+  {n:"Lucida",p:["网页"],u:"https://lucida.to/",d:"下载 / 海外平台"},
+  {n:"小蜜蜂无损音乐",p:["网页"],u:"https://xmfwav.com/",d:"下载 · 夸克网盘",net:true},
+  {n:"曼波音乐",p:["网页"],u:"https://manboyy.cc/",d:"下载 · 夸克网盘",net:true},
+  {n:"动听无损音乐",p:["网页"],u:"https://dtwav.com/",d:"下载 · 夸克网盘",net:true},
+  {n:"熊猫无损音乐",p:["网页"],u:"https://xmwav.net/",d:"下载 · 夸克网盘",net:true},
+  {n:"动感酷音乐网",p:["网页"],u:"http://dgcol.com/",d:"下载 · 夸克网盘",net:true},
+  {n:"糖果无损",p:["网页"],u:"https://www.tgws.cc/",d:"下载 · 夸克网盘",net:true},
+  {n:"我爱无损音乐网",p:["网页"],u:"http://www.52wusun.com/",d:"下载 · 城通网盘",net:true},
+  {n:"九册无损音乐",p:["网页"],u:"https://www.jcpoo.cn/",d:"下载 · 夸克网盘 / 伴奏",net:true},
+  {n:"音乐岛",p:["网页"],u:"https://www.1mp3.top/",d:"下载 · 夸克网盘",net:true},
+  {n:"溜声音乐",p:["网页"],u:"http://www.6sing.top/",d:"下载 · 夸克网盘",net:true},
+  {n:"网易云无损解析",p:["网页"],u:"https://yinghezhinan.com/site/wangyiyun-vipyinyuejiexi/",d:"在线解析"},
+  {n:"歌曲客",p:["网页"],u:"https://www.gequke.com/",d:"下载 · 夸克网盘",net:true},
+  {n:"凤梨音乐",p:["网页"],u:"https://www.flmp3.pro/",d:"下载 · 夸克网盘",net:true},
+  {n:"HiFiNi无损音乐",p:["网页"],u:"https://www.hifiti.com/",d:"下载 · 百度网盘",net:true},
+  {n:"开开无损音乐",p:["网页"],u:"https://www.kkws.top/",d:"下载 · 夸克网盘",net:true},
+  {n:"5song无损音乐网",p:["网页"],u:"https://www.5song.xyz/",d:"下载 · 夸克-迅雷网盘",net:true},
+  {n:"极光无损音乐",p:["网页"],u:"https://www.jgwav.cc/",d:"下载 · 夸克网盘",net:true},
+  {n:"24Bit无损音乐",p:["网页"],u:"https://www.24bit.net/",d:"直链下载 / 母带音质"},
+  {n:"漫音社",p:["网页"],u:"https://www.acgjc.com/",d:"下载 · 城通网盘 / 二次元",net:true},
+  {n:"MusicEnc",p:["网页"],u:"https://www.musicenc.com/",d:"歌词下载"},
+  {n:"米兔音乐",p:["网页"],u:"https://www.qqmp3.vip/",d:"试听 / 下载 · 夸克网盘",net:true},
+  {n:"布谷音乐",p:["网页"],u:"https://www.buguyy.cc/",d:"试听 / 下载 · 夸克网盘",net:true},
+ ]},
+ {grp:"电台 / 曲艺", items:[
+  {n:"LX FM",p:["网页"],u:"https://yinghezhinan.com/site/lx-fm/",d:"电台 / 中国大陆·香港·海外"},
+  {n:"小旋风收音机",p:["安卓"],u:"https://yinghezhinan.com/site/xiaoxuanfengshouyinji/",d:"电台 · 曲艺"},
+  {n:"云听",p:["网页"],u:"https://www.radio.cn/pc-portal/erji/radioStation.html",d:"电台 · 曲艺"},
+  {n:"随身FM",p:["安卓"],u:"https://yinghezhinan.com/site/suishenfm/",d:"电台 · 播客"},
+  {n:"FM365网络收音机",p:["网页"],u:"https://fm365.space/",d:"网页在线收听"},
+  {n:"Sao.fm",p:["网页"],u:"https://sao.fm/",d:"网页在线收听"},
+  {n:"瑞丢网络收音机",p:["网页"],u:"https://radio5.cn/",d:"网页在线收听"},
+ ]},
+],
+
+/* ---------------- 阅读 ---------------- */
+read:[
+ {grp:"电子书", items:[
+  {n:"Olib",p:["安卓"],u:"https://yinghezhinan.com/site/olib/",d:"Z-Library第三方客户端"},
+  {n:"Z-Library",p:["网页"],u:"https://yinghezhinan.com/site/z-library/",d:"Z-Library访问渠道汇总"},
+  {n:"好读",p:["网页"],u:"https://haodoo.org/",d:"下载 / 繁体版电子书"},
+  {n:"读书派",p:["网页"],u:"https://www.dushupai.com/",d:"下载 · 城通 + 迅雷网盘",net:true},
+  {n:"小力盘",p:["网页"],u:"https://www.xiaolipan.com/",d:"下载 · 城通网盘",net:true},
+  {n:"书籍知识库",p:["网页"],u:"https://www.zhishikoo.com/",d:"下载 · 百度网盘",net:true},
+  {n:"识典古籍",p:["网页"],u:"https://www.shidianguji.com/",d:"古籍 / 在线阅读"},
+  {n:"书格",p:["网页"],u:"https://www.shuge.org/",d:"古籍 / 浏览·下载"},
+  {n:"鹿鸣川",p:["网页"],u:"https://lunarora.com/",d:"下载 · 夸克 + 百度网盘",net:true},
+  {n:"飞库文学网",p:["网页"],u:"https://www.feiku6.com/",d:"在线阅读 / 下载 · 城通网盘",net:true},
+  {n:"电子书之家",p:["网页"],u:"https://honeypdf.com/",d:"下载 · 城通网盘",net:true},
+  {n:"可阅文学网",p:["网页"],u:"https://kepub.net/",d:"在线阅读 / 文学作品"},
+  {n:"mobi图书网",p:["网页"],u:"https://mobitushu.cn/",d:"下载 · 城通网盘",net:true},
+  {n:"金屋电子书",p:["网页"],u:"https://alltool.top/",d:"下载 · 夸克网盘",net:true},
+  {n:"SoBooks",p:["网页"],u:"https://sobooks.cc/",d:"下载 · 夸克+百度+城通网盘",net:true},
+  {n:"NMOD",p:["网页"],u:"https://www.nmod.net/",d:"下载 · 城通网盘",net:true},
+ ]},
+ {grp:"小说", items:[
+  {n:"开源阅读",p:["安卓"],u:"https://yinghezhinan.com/site/kaiyuanyuedu/",d:"聚合多源 / 自定义内容源"},
+  {n:"轻小说文库",p:["安卓"],u:"https://yinghezhinan.com/site/qxswk/",d:"wenku8第三方 / 轻小说"},
+  {n:"书荒阅读",p:["安卓"],u:"https://yinghezhinan.com/site/shuhuang/",d:"聚合多源 / 自定义内容源"},
+  {n:"笔趣阁",p:["安卓"],u:"https://yinghezhinan.com/site/biquge/",d:"聚合多源 · 安装即用"},
+  {n:"宝书阁",p:["安卓"],u:"https://yinghezhinan.com/site/baoshuge/",d:"聚合多源 · 安装即用"},
+  {n:"悦读",p:["安卓"],u:"https://yinghezhinan.com/site/yuedu/",d:"聚合多源 · 安装即用"},
+  {n:"云风阅读",p:["安卓"],u:"https://yinghezhinan.com/site/yunfengyuedu/",d:"聚合多源 · 安装即用"},
+  {n:"九霄中文网",p:["网页"],u:"https://jiuxiaozw.com/",d:"在线阅读"},
+  {n:"爱下电子书",p:["网页"],u:"https://ixdzs8.com/",d:"在线阅读 / txt下载"},
+  {n:"荔枝悦书",p:["网页"],u:"https://www.lzys.cc/",d:"txt下载"},
+  {n:"千阅",p:["安卓"],u:"https://yinghezhinan.com/site/qianyue/",d:"聚合多源 / 自定义内容源"},
+  {n:"小书包",p:["安卓"],u:"https://yinghezhinan.com/site/xiaoshubao/",d:"聚合多源 · 安装即用"},
+  {n:"瓜子阅读",p:["安卓"],u:"https://yinghezhinan.com/site/guaziyinyue/",d:"聚合多源 · 安装即用"},
+  {n:"Reader",p:["安卓"],u:"https://yinghezhinan.com/site/reader/",d:"聚合多源 · 安装即用"},
+  {n:"顶点小说",p:["网页"],u:"https://yinghezhinan.com/site/dingdianxiaoshuo/",d:"聚合多源 / 小说·漫画"},
+  {n:"LightNovelReader",p:["安卓"],u:"https://yinghezhinan.com/site/lightnovelreader/",d:"聚合多源 / 轻小说"},
+  {n:"轻小说机翻机器人",p:["网页"],u:"https://n.novelia.cc/",d:"聚合多源 / 在线阅读·下载"},
+  {n:"幻梦轻小说",p:["网页"],u:"https://www.huanmengacg.com/",d:"在线阅读 / 日本轻小说"},
+  {n:"耽美小说",p:["网页"],u:"https://danmei.vip/",d:"txt下载"},
+  {n:"哔哩轻小说",p:["网页"],u:"https://www.linovelib.com/",d:"在线阅读 / 轻小说"},
+  {n:"轻小说文库",p:["网页"],u:"https://mojimoon.github.io/wenku8/index.html",d:"EPUB下载 / 轻小说"},
+  {n:"鬼话连篇",p:["网页"],u:"https://guihualianpian.cn/",d:"在线阅读"},
+  {n:"集美评小说",p:["网页"],u:"https://qqditu.com/",d:"txt下载"},
+  {n:"八零电子书",p:["网页"],u:"https://www.txt80.cc/",d:"txt下载"},
+  {n:"万本小说",p:["网页"],u:"https://www.10000txt.com/",d:"txt下载"},
+  {n:"我不是盐神",p:["网页"],u:"https://onehu.xyz/",d:"在线阅读 / 知乎盐选"},
+  {n:"盐选",p:["网页"],u:"https://www.yanxuan.org/",d:"在线阅读 / 知乎盐选"},
+ ]},
+ {grp:"听书 / 杂志", items:[
+  {n:"元气听书",p:["安卓"],u:"https://yinghezhinan.com/site/yuanqitingshu/",d:"自定义音源 / 有声读物·广播剧·曲艺"},
+  {n:"阿B听书",p:["安卓"],u:"https://yinghezhinan.com/site/abtingshu/",d:"BiliBili第三方客户端"},
+  {n:"聆阅",p:["安卓"],u:"https://yinghezhinan.com/site/lingyue/",d:"聚合模式 / 有声读物·广播剧·曲艺"},
+  {n:"AudioBook Bay",p:["网页"],u:"https://audiobookbay.lu/",d:"下载 / 多语种（不支持中文）"},
+  {n:"听中国听书",p:["安卓"],u:"https://yinghezhinan.com/site/tingchina/",d:"聚合模式 / 有声读物·广播剧·曲艺"},
+  {n:"JOJO看报",p:["网页"],u:"https://reader.jojokanbao.cn/",d:"下载 / 老报纸·老杂志"},
+  {n:"老画报",p:["网页"],u:"http://www.laohuabao.com/",d:"下载 / 连环画·老漫画"},
+  {n:"时光图书馆",p:["网页"],u:"https://atimebook.com/",d:"下载 / 老照片·旧报纸·古籍"},
+  {n:"读者阁",p:["网页"],u:"https://duzhege.cn/",d:"电子杂志 / 在线阅读·下载"},
+  {n:"53BK报刊网",p:["网页"],u:"http://www.53bk.com/baokan/",d:"在线阅读 / 报纸·期刊"},
+ ]},
+],
+
+/* ---------------- 游戏 ---------------- */
+game:[
+ {grp:"游戏下载", items:[
+  {n:"flysheep资源避难所",p:["网页"],u:"https://www.flysheep6.com/",d:"单机游戏 · VR游戏"},
+  {n:"机地游戏",p:["网页"],u:"https://www.jidiyouxi.com/",d:"单机游戏 · 安卓游戏"},
+  {n:"小妖怪分享",p:["网页"],u:"https://www.xyg688.com/",d:"单机游戏 · VR游戏"},
+  {n:"PC纯净游戏网",p:["网页"],u:"https://www.pcyouxiwang.com/",d:"单机游戏"},
+  {n:"凹凹游戏库",p:["网页"],u:"https://ooyouxi.com/",d:"单机游戏 · 模拟器 · 手机游戏"},
+  {n:"离线玩",p:["网页"],u:"https://lxw.hk/",d:"Steam离线账号"},
+  {n:"芝士游戏",p:["网页"],u:"https://www.cheesegame.org/",d:"单机游戏 · Switch游戏"},
+  {n:"NS头号玩家",p:["网页"],u:"https://nsthwj.vip/",d:"Switch游戏 · 模拟器"},
+  {n:"小鱼资源库",p:["网页"],u:"https://www.yzyk.xyz/",d:"单机游戏 · 模拟器"},
+  {n:"PlayZip",p:["网页"],u:"https://playzip.com/",d:"单机游戏"},
+  {n:"FC图库",p:["网页"],u:"https://fcpic.nesbbs.com/game.html",d:"红白机游戏"},
+  {n:"老机库",p:["网页"],u:"https://laojiku.com/",d:"红白机·PS·NDS·GBA"},
+  {n:"哈基米游戏",p:["网页"],u:"https://www.hajimigames.com/",d:"单机游戏"},
+  {n:"XDGAME",p:["网页"],u:"https://xdgame.io/",d:"单机游戏"},
+  {n:"蛙趣单机游戏",p:["网页"],u:"https://wq666.cn/",d:"单机游戏 · 联机游戏"},
+  {n:"Game盒",p:["网页"],u:"https://www.gamehe.com/",d:"单机游戏"},
+  {n:"梨子乐游戏",p:["网页"],u:"https://lzlgo.com/",d:"单机游戏 · 安卓游戏"},
+  {n:"野野游戏公会",p:["网页"],u:"https://www.yeye.click/",d:"单机游戏"},
+  {n:"Byrutor",p:["网页"],u:"https://byrutgame.org/",d:"专业游戏PJ网站"},
+  {n:"暴走VR",p:["网页"],u:"https://www.baozouvr.com/",d:"Quest VR游戏"},
+  {n:"Switch520",p:["网页"],u:"https://www.gamer520.com/",d:"单机游戏·Switch游戏·PS游戏"},
+  {n:"蒸汽游戏宝库",p:["网页"],u:"https://www.steambk.com/",d:"单机游戏·联机游戏·安卓游戏"},
+  {n:"奥德彪计划",p:["网页"],u:"https://2468c.com/",d:"PS5/PS4·PS VR·单机游戏"},
+  {n:"宝库一号",p:["网页"],u:"https://baoku.one/",d:"单机游戏"},
+  {n:"XHYGAME",p:["网页"],u:"https://xhygame.top/",d:"单机游戏 · 安卓游戏"},
+  {n:"小叽资源",p:["网页"],u:"https://steamzg.com/",d:"单机游戏 / 联机游戏"},
+ ]},
+ {grp:"在线小游戏", items:[
+  {n:"摇摇机",p:["网页"],u:"https://yaoyaoji.com/",d:"红白机·街机·H5游戏"},
+  {n:"游戏时光机",p:["网页"],u:"https://youxisgj.com/",d:"DOS·红白机·Flash·Java"},
+  {n:"ClassicJoy Games",p:["网页"],u:"https://classicjoy.games/zh",d:"红白机·GAME BOY·PS"},
+  {n:"oldswf",p:["网页"],u:"https://oldswf.com/",d:"Flash游戏"},
+  {n:"CartoonGames",p:["网页"],u:"https://cartoongames.io/",d:"卡通游戏"},
+  {n:"yikm游戏",p:["网页"],u:"https://www.yikm.net/",d:"DOS·红白机·Flash·Java"},
+  {n:"海拥游戏大全",p:["网页"],u:"https://game.haiyong.site/",d:"GBA·红白机·H5游戏"},
+  {n:"Emu666",p:["网页"],u:"https://www.emu666.com/",d:"GBA·红白机·DOS·SFC"},
+  {n:"Freegame",p:["网页"],u:"https://www.freegame.com/",d:"H5游戏"},
+  {n:"Flash保存计划",p:["网页"],u:"https://flash.homes/",d:"Flash游戏"},
+  {n:"在线DOS游戏",p:["网页"],u:"https://dos.lol/",d:"DOS游戏"},
+  {n:"Y8游戏",p:["网页"],u:"https://zh.y8.com/",d:"H5游戏"},
+  {n:"CrazyGames",p:["网页"],u:"https://www.crazygames.com/",d:"H5游戏"},
+  {n:"Poki小游戏",p:["网页"],u:"https://poki.com/zh",d:"H5游戏"},
+ ]},
+ {grp:"游戏工具", items:[
+  {n:"Goty Rank",p:["网页"],u:"https://gotyrank.com/",d:"PC和主机游戏的口碑榜、排行榜"},
+ ]},
+],
+
+/* ---------------- AI智能（推广位已剔除，仅保留自有/直链工具） ---------------- */
+ai:[
+ {grp:"AI 内容创作", items:[
+  {n:"稿定设计",p:["网页"],u:"https://www.gaoding.com/",d:"公众号头图 · 小红书封面 · PPT"},
+  {n:"Image AI 换脸",p:["网页"],u:"https://imgai.ai/zh",d:"智能生成、图片换脸、视频换脸工具集"},
+  {n:"超级简历",p:["网页"],u:"https://www.wondercv.com/",d:"海量模版 · 3分钟生成/优化简历"},
+  {n:"爱图表",p:["网页"],u:"https://aitubiao.com/",d:"轻松创作高颜值可视化图表"},
+ ]},
+ {grp:"AI 效率办公", items:[
+  {n:"稿定PPT",p:["网页"],u:"https://www.gaoding.com/ppt",d:"海量PPT模板"},
+  {n:"课灵PPT",p:["网页"],u:"https://www.classppt.cn/",d:"课件PPT"},
+  {n:"Pi – AI演示文档",p:["网页"],u:"https://pi.deepvinci.tech/",d:"网页版PPT"},
+  {n:"iterms – 写/审/改合同",p:["网页"],u:"https://ai.iterms.com/",d:"写合同 · 审合同 · 改合同"},
+ ]},
+ {grp:"AI 翻译 / 开发", items:[
+  {n:"DeepL翻译",p:["网页"],u:"https://www.deepl.com/zh/translator",d:"高效翻译 30 多种语言"},
+  {n:"Trae AI编程",p:["网页"],u:"https://www.trae.cn/",d:"AI辅助编程，代码自动修复"},
+ ]},
+],
+
+/* ---------------- 工具箱 ---------------- */
+tool:[
+ {grp:"图片", items:[
+  {n:"picDone!",p:["网页"],u:"https://picdone.com/zh/",d:"在线图片工具箱：尺寸调整、压缩、剪裁、格式转化、加水印"},
+  {n:"水印宝",p:["网页"],u:"https://watermark.chiloh.cn/",d:"在线为图片加水印的工具"},
+  {n:"图片拼接",p:["网页"],u:"https://kejiweixun.com/tools/merge-images",d:"多张图片合并成一张的在线拼图工具"},
+  {n:"图改改",p:["网页"],u:"https://tugaigai.com/",d:"在线修改图片文字的工具"},
+  {n:"Bigjpg",p:["网页"],u:"https://bigjpg.com/",d:"智能图片无损放大的工具"},
+  {n:"Removebg",p:["网页"],u:"https://www.remove.bg/zh",d:"一键去除图片背景"},
+  {n:"TinyPNG",p:["网页"],u:"https://tinify.cn/",d:"智能PNG、JPEG图片在线压缩工具"},
+  {n:"压缩",p:["网页"],u:"https://yasuo.app/zh-CN/",d:"图片、视频、PDF在线压缩工具"},
+ ]},
+ {grp:"音频", items:[
+  {n:"文字转语音",p:["网页"],u:"https://easyvoice.ioplus.tech/",d:"超长小说一键转换自然流畅的语音文件"},
+  {n:"马克配音",p:["网页"],u:"https://ttsmaker.cn/",d:"在线配音：免费的文本转语音工具"},
+  {n:"Audio Convert",p:["网页"],u:"https://audio-convert.com/cn",d:"在线音频格式转换器，支持十余种格式"},
+  {n:"123apps",p:["网页"],u:"https://123apps.com/cn/",d:"视频、音频、PDF 和文件转换在线工具"},
+  {n:"Artplayer Tool",p:["网页"],u:"https://artplayer.org/zh-CN/tools/",d:"聚焦视频、音频、字幕的在线工具集"},
+ ]},
+ {grp:"视频", items:[
+  {n:"抖虫",p:["网页"],u:"https://www.dousnap.com/",d:"抖音、小红书、快手的素材提取工具"},
+  {n:"效率工坊",p:["网页"],u:"https://www.xiaolvtool.com/",d:"一键提取主流平台的视频和文案的工具"},
+  {n:"DataTool",p:["网页"],u:"https://www.datatool.vip/zh",d:"在线视频下载器，支持 YouTube、TikTok、小红书等"},
+  {n:"i导航解析器",p:["网页"],u:"https://www.idaohang123.com/",d:"无水印视频下载和文字提取的在线工具"},
+  {n:"FrameGrab",p:["网页"],u:"https://framegrab.cc/zh/",d:"在线生成视频预览图/封面图的工具"},
+ ]},
+ {grp:"文件传输", items:[
+  {n:"LANDrop",p:["网页"],u:"https://landrop.app/",d:"跨平台局域网文件传输工具"},
+  {n:"取文件",p:["网页"],u:"https://quwenjian.cc/#/send",d:"开箱即用的跨平台文件快传系统"},
+  {n:"文叔叔",p:["网页"],u:"https://www.wenshushu.cn/",d:"不限速的临时文件传输工具"},
+  {n:"钛盘",p:["网页"],u:"https://www.ttttt.link/",d:"免费、不限速的临时文件分享服务"},
+  {n:"PP直连",p:["网页"],u:"https://www.ppzhilian.com/",d:"跨网络传输工具"},
+  {n:"轻松传",p:["网页"],u:"https://easychuan.cn/",d:"跨设备的在线、离线文件传输工具"},
+  {n:"即时传",p:["网页"],u:"https://upfile.live/zh-cn/",d:"在线文件传送和分享工具"},
+  {n:"AirPortal",p:["网页"],u:"https://www.airportal.cn/",d:"跨设备传输文件的网站"},
+  {n:"Wormhole",p:["网页"],u:"https://wormhole.app/",d:"免费的文件在线传输工具"},
+  {n:"TextSharing",p:["网页"],u:"https://cntshare.com/",d:"私密、便捷的文本分享平台"},
+  {n:"云鸽传送",p:["网页"],u:"https://yunge.in/",d:"跨平台文件传输助手"},
+  {n:"清笔记",p:["网页"],u:"https://www.qbiji.com/",d:"快捷云笔记剪贴板"},
+ ]},
+ {grp:"办公 / PDF", items:[
+  {n:"iMSDN",p:["网页"],u:"https://www.imsdn.cn/",d:"Windows、Office原版系统下载网站"},
+  {n:"一键激活windows/office",p:["网页"],u:"https://kms.cx/",d:"一键生成脚本激活你的 windows/office"},
+  {n:"Look Scanned",p:["网页"],u:"https://lookscanned.io/scan",d:"让文档、文件秒变扫描件的网站"},
+  {n:"PDF24",p:["网页"],u:"https://tools.pdf24.org/zh/all-tools",d:"PDF在线工具集"},
+  {n:"iLovePDF",p:["网页"],u:"https://www.ilovepdf.com/zh-cn",d:"PDF在线工具合集：合并、拆分、压缩、转换、旋转、解锁"},
+  {n:"Smallpdf",p:["网页"],u:"https://smallpdf.com/cn",d:"PDF工具箱，免费转换、压缩、编辑PDF文档"},
+ ]},
+ {grp:"实用工具", items:[
+  {n:"计算器3000",p:["网页"],u:"https://jsq3000.com/",d:"房贷、个税、BMI、科学计算器等"},
+  {n:"Z2H字帖",p:["网页"],u:"https://z2h.cn/",d:"字帖在线生成工具"},
+  {n:"纸由我",p:["网页"],u:"https://paperme.toolooz.com/",d:"纸张模板（田字格、六线谱、康奈尔笔记等）下载"},
+  {n:"24小时邮箱",p:["网页"],u:"http://24mail.chacuo.net/",d:"可使用24小时的临时邮箱"},
+  {n:"FileUnzip",p:["网页"],u:"https://cn.fileunzip.com/",d:"在线解压ZIP、RAR、7Z等文件的工具"},
+  {n:"Temp Mail",p:["网页"],u:"https://temp-mail.io/zh",d:"免费一次性临时电子邮件"},
+  {n:"FlowPick",p:["网页"],u:"https://flowpick.net/zh-Hans/",d:"视频、图片、媒体的嗅探器"},
+  {n:"TempMail100",p:["网页"],u:"https://tempmail100.com/zh-cn/",d:"免费临时邮箱服务"},
+  {n:"食用手册",p:["网页"],u:"https://cook.yunyoujun.cn/",d:"解决做什么菜难题的网站"},
+  {n:"TGVideoDown",p:["网页"],u:"https://tgvideodown.com/cn",d:"一键保存电影 Telegram 文件的浏览器扩展"},
+  {n:"Zoom Earth",p:["网页"],u:"https://zoom.earth/",d:"天气图、台风追踪器"},
+ ]},
+ {grp:"格式转换 / 素材", items:[
+  {n:"Txt2Epub",p:["网页"],u:"https://txt2epub.ossoft.cn/",d:"TXT转EPUB文件的在线工具"},
+  {n:"Convertio",p:["网页"],u:"https://convertio.co/zh/",d:"支持超过300种文件格式转换"},
+  {n:"Next BConvert",p:["网页"],u:"https://nextbconvert.com/zh",d:"图片、音频、视频、文档格式在线转换"},
+  {n:"Aconvert",p:["网页"],u:"https://www.aconvert.com/cn/",d:"超100+种格式相互转化的在线文件转换器"},
+  {n:"Txt2Eb",p:["网页"],u:"https://txt2eb.toolooz.com/zh",d:"TXT转EPUB的在线工具"},
+  {n:"喵闪字库",p:["网页"],u:"https://www.miao3.cn/",d:"专注免费商用字体的资源网站"},
+  {n:"Crx搜搜",p:["网页"],u:"https://www.crxsoso.com/",d:"Chrome、Edge、Firefox、Opera 扩展程序下载站"},
+  {n:"51软件",p:["网页"],u:"https://www.51ruanjian.com/",d:"设计/办公软件资源的下载网站"},
+  {n:"Thiings",p:["网页"],u:"https://www.thiings.co/things",d:"精美3D图标库"},
+  {n:"小森平的音效",p:["网页"],u:"https://taira-komori.net/freesoundcn.html",d:"免费可商用的声音资源网站"},
+ ]},
+],
+
+};
+
+/* 名称 → 原始分类 / 小类 索引（详情页反查用） */
+const INDEX={};
+const DETAIL={"瓜子阅读": {"h": ["瓜子阅读是一个基于 开源阅读 代码进行二次开发的小说APP，内置700+内容源，无需任何设置就可以直接进行搜索、阅读，更方便一些。如果你需要添加其他内容源，也可以直接使用开源阅读的内容订阅地址。", "因为采用的是内容聚合模式，所以书库非常齐全，更新速度完全不用担心，可以根据更新速度选择不同的书源进行观看。阅读体验方面也不错，继承了开源阅读的各项阅读设置，如阅读模式、字体、颜色、简繁、翻页动画、页面背景等等。", "目前瓜子阅读还没有任何广告，整体从搜索到观看的体验都不错。除了不支持下载之外，其他方面都不错，值得尝试～"], "p": ["界面简洁，且暂时没有广告，阅读体验好", "聚合全网内容，更新快、书库全"], "c": ["不支持小说下载"]}, "菠萝漫画": {"h": ["菠萝漫画是一个在线阅读漫画的产品，同时支持安卓端、网页版。漫画库的资源较为齐全，能够涵盖中国、日本、韩国、美国等地区的漫画资源，更新速度也较快。除了漫画资源外，菠萝漫画还提供了小说、听书、影视的资源，不过经过阿硬测试，小说和听书这两个类别的资源并不多，暂无没办法满足日常小说阅读、听书的需求。", "阿硬使用了下网页和安卓端，图片的加载速度都比较流畅，相比之下，安卓端的阅读功能更加丰富，除了支持漫画缓存外，还能够支持更多的阅读自定义功能。如果你是iOS用户，网页端尽管功能少，但也是不错的选择。", "不过比较遗憾的是，网页和安卓的漫画库虽然差不多，但账号体系还没有打通，如收藏、阅读历史、投稿记录、消息等信息就没办法在多端使用。"], "p": ["支持网页、Android双端", "漫画库资源较全", "界面暂无广告"], "c": ["网页端与安卓端账号体系不统一，同一个账号无法登录多端"]}, "大师兄影视": {"h": ["大师兄影视是一个可免费观看全网影视剧的知名影视APP，目前支持安卓和苹果手机客户端。无论是安卓还是苹果客户端，APP界面和数据、体验都一致，同样都支持影片缓存、投屏、弹幕视频等功能。", "不过APP内的广告不少，播放线路有些不稳定，经常碰到解析失败的情况。"], "p": [], "c": []}, "小企鹅": {"h": ["小企鹅是一个可自定义源的视频播放器，目前仅支持iOS客户端。软件安装后，可以当做本地播放器使用，也可以通过添加源观看网络的视频内容。这些源都可以通过网络渠道获取，也是不少视频网站都在用的接口，缺点就是影片有广告，优点在于免费且内容全。", "在功能方面，小企鹅做的不错，可以支持投屏、小窗模式等功能。之前另外一款 自娱播放器 跟小企鹅非常相似，数据的获取方式完全一致，只是功能不如小企鹅强大。", "但阿硬看了APPStore的评价，可能存在广告的情况，目前阿硬还没碰到，这个可能跟使用频率有关，不少APP都是对新用户不弹广告，使用多一点就会出现。不过这种情况基本无法避免，免费的软件盈利方式就是靠这些广告。"], "p": ["可支持自定义源的iOS专属APP"], "c": ["暂无明显不足"]}, "猫猫影视": {"h": ["猫猫影视是一个视频软件，提供较为丰富的内容，比如追剧、直播、短剧/漫剧等内容，一站式的完成视频服务。追剧模块提供了电影、电视剧、综艺、动漫、少儿等内容，还有短剧、漫剧的独立内容模块，内容非常全面。", "除此之外还提供了电视直播的功能，速度还可以，不过频道数量不多，以央视、卫视频道为主，没有地方台的频道列表。", "观影体验方面，提供了多条播放线路，可以根据自己的网络情况切换合适的线路。影片支持弹幕、缓存等功能，而且弹幕资源也算丰富。", "整体来说，漫剧是一大亮点，现在的大多软件提供的还是短剧为主，而且作为一个新APP暂时没有广告，其他功能基本也都一应俱全，短期来看是个不错的选择。"], "p": ["影片支持弹幕、缓存等功能", "可支持央视、卫视等50多个电视频道", "界面暂无广告"], "c": ["暂无明显不足"]}, "青听音乐": {"h": ["青听音乐是一个提供在线歌曲、MV的APP客户端，同时支持Android、Windows、macOS系统。可支持四个音乐平台的曲库，并且支持四大平台歌单导入。除了在线听歌外，APP支持从标准音质到Hi-res音质的歌曲下载。在歌曲下载方面，APP普遍比网页方便一些，都是即点即下，不需要跳转到第三方网盘。", "青听音乐的开发者以前开发了 元力音乐，但因为某些原因现在开发青听音乐APP，所以在曲库、功能方面两者差不多。不过有一点比较方便，元力音乐需要单独添加音源才可以使用，而青听音乐下载即用，更方便。", "不过和元力音乐的播放器一样，都比较简单。不过对于大部分用户来讲，并没有什么影响。或者也可以选择下载音乐后在其他第三方音乐播放器进行播放即可。", "综合来讲，这样一款免费、曲库强大、可下载无损音乐、承诺无广告的音乐APP，必须要强烈支持～！"], "p": ["支持Android、Windows、macOS多平台", "支持四大平台曲库的歌曲搜索", "可导入四大平台歌单", "支持MV在线观看、下载，并可选择清晰度", "支持Hi-res、无损、标准等音质的歌曲下载", "APP无广告（开发者承诺）"], "c": ["暂无明显不足"]}, "漫闪": {"h": ["漫闪是一款以日漫、国漫为主的追番软件，目前已支持Android、iOS系统（iOS需自签名后使用，具体可参考iPa签名教程）。动漫库的番剧较为齐全，更新速度也不错。", "在观看体验方面，漫闪做的相对不错：播放速度较快，弹幕数量较多，且部分影片最高可支持4K画质。但是这几点也都有一些小不足，如可支持弹幕观看但不支持发送，仅支持单一的播放线路，4K画质的番剧数量较少。", "整体来说，有亮点也有不足，但随着后续迭代会越来越好，喜欢的童鞋可以多关注下。"], "p": ["配置弹幕接口，弹幕数量较多（仅可观看不支持发送）", "部分番剧可支持4K画质"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "元气听书": {"h": ["元气听书是一个可以畅听海量有声小说的安卓端APP，Github开源项目，新版刚发布，纯净无广告，而且免登录也能使用。内容库包括了音乐、有声书、儿童、相声评书、广播剧等等，可以比较好的满足日常有声书的需求。", "新版的元气听书更改为自定义音源/插件的模式，不再内置线路。安装后可以通过首页或设置页面导入插件，现在的音源插件已支持11+平台，满足正常的听书需求。", "整体来说，开源模式，自定义音源实现丰富的内容、无广告，遗憾就是暂时还不支持缓存功能。喜欢听有声书、广播剧的童鞋推荐体验。"], "p": ["Github开源项目，完全免费", "自定义音源的聚合模式，目前支持11+平台", "界面暂时无广告"], "c": ["暂无明显不足"]}, "VeneraNext": {"h": ["VeneraNext是一个Github开源的漫画阅读软件，基于之前已经停更的Venera项目源码进行迭代的分支产品，同样继承了原产品的优秀扩展能力。", "作为一个跨平台的阅读软件，VeneraNext能够支持Windows、macOS、Linux、Android、iOS等多平台，主流平台完全都覆盖。同时，作为一款漫画阅读器，能够支持本地漫画阅读外，最出色的能力就是可以支持WebDAV漫画源、第三方网络漫画源等，网络上如拷贝、包子等知名平台都可以作为漫画数据源补充进来。", "当然，软件也可以支持漫画缓存功能，换后后就可以离线阅读，即使无网环境也没有任何压力。", "其实Venera关闭后也有不少分支产品，但是能够保持无广告、开源的产品还是少数，所以这类产品还是非常值得大家去支持和珍惜，为作者点赞！"], "p": ["Github开源，Windows、macOS、Linux、Android、iOS等多平台支持", "支持WebDAV漫画源、第三方网络漫画源（拷贝、包子等）", "支持漫画缓存后阅读", "支持本地漫画导入阅读", "界面暂无广告"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "影视仓": {"h": ["影视仓是一款基于 TVBox 开源代码修改的优秀APP软件，在Tvbox魔改的软件中知名度很高，而且配置方法、直播源等与Tvbox基本一致，除了TV电视盒子外，也同样支持手机APP的使用。", "影视仓主要分为三个版本，TV版、游戏版（手机版，内置了街机模拟器）、短视频版（手机版，内置快手短视频），可根据自己的需求选择对应的版本。"], "p": [], "c": []}, "TVBox": {"h": ["TVBox是GitHub的一个开源项目，完全免费，通过配置接口就可以实现完美支持安卓手机、TV电视的资源在线观看。在各大影视TV端都单独收费的年代，TVBox属于电视端必备神器！", "TVBox属于开源项目，所以网上有很多不同的修改版，这里阿硬把常用的几个TVBox最新版本整理出来，童鞋可以根据自己的需求进行下载（包含电视版、手机版）。"], "p": [], "c": []}, "笔趣阁": {"h": ["笔趣阁是一款知名的免费小说软件，内置了数个小说产品的书源，无需任何设置，安装即可阅读全网海量小说。这种聚合模式的软件，普遍来说资源都较为齐全，而且更新速度也会跟随书源一起更新。除了小说内容外，笔趣阁也开设有漫画专区，但是阿硬试了下，搜索系统没办法独立小说和漫画，导致查找很不方便，所以漫画内容就显得比较鸡肋。", "在产品体验和阅读体验方面，笔趣阁都做的不错。界面比较简约，操作简单，而且自定义功能较为齐全，比如自动翻页、字体大小、背景颜色、音量键翻页、翻页动画、行间距、朗读模式等都可以支持，并且支持对小说章节的缓存。", "整体来说，虽然存在一些小不足（比如搜索缓慢、不支持漫画单独搜索等），但优点也很突出，内容多、更新快、功能齐全。"], "p": ["内置多个小说书源，聚合了全网海量小说", "界面简约，简单易上手", "阅读体验较好，支持多项阅读设置以朗读模式（听书）"], "c": ["暂无明显不足"]}, "心动视界": {"h": ["心动视界是一个免费追剧的安卓软件，影片库涵盖了电影、电视剧、综艺、动漫、短剧等内容，并且支持传统的横屏模式和竖屏模式，无论观看视频还是短剧都能够比较好的呈现最佳效果。", "观影体验方面，提供了多条高清的播放线路，最高可支持4K画质，并且还支持缓存、投屏等功能。另外，虽然有弹幕视频的功能，但经过测试并没有什么弹幕资源。", "除了追剧的资源外，心动视界还提供了电视直播的功能，能够收看央视、卫视、地方台等近500个电视频道。", "整体来说，心动视界是一款资源丰富、功能较为齐全的追剧软件，如果对弹幕没有要求的话，是个非常不错的选择。"], "p": ["支持竖屏观看模式（短剧）", "支持央视、卫视、地方台等电视直播频道"], "c": ["暂无明显不足"]}, "Animeko": {"h": ["Animeko是一个集找番、追番、看番的一站式弹幕追番平台/APP，同时支持Android、Windows、MacOS、TV客户端，支持的比较全面。另外根据网站介绍，苹果iOS客户端也在计划中。", "作为一个开源项目，Animeko完全无广告，而且软件更新速度非常快，支持云同步观看记录 (Bangumi)、多视频数据源、缓存、弹幕等功能。APP内置适配了多个数据源，比如 蜜柑计划、动漫花园、girigiri爱动漫 等数个知名网站内容。聚合了这么多内容源，所以无论是看日本动漫、国产动漫还是欧美动漫都完全没有问题。", "当你安装并打开Animeko后，直接搜索想要观看的番剧名称即可，无需单独设置数据源。"], "p": ["开源、免费、无广告", "内置多数据源，可看全网番剧资源", "自定义功能强大，但无需设置也可正常使用"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "Breeze": {"h": ["Breeze是一个Github开源的漫画阅读软件，免费、无广告、可自定义漫画源，可以通过本地导入、网络导入等方式来拓展更多的内容进来。不过默认自带了云端插件库，已经有数十个插件，如硬核指南收录的包子漫画、拷贝漫画、G站漫画、Komiic漫画等都可以支持，首次使用时开启即可。", "在多端场景方面，Breeze做的非常牛，已适配安卓、iOS、鸿蒙系统、Windows、macOS、Linux等系统，开发能力很强，可以满足各种系统的使用需求。", "阅读功能也非常丰富，如漫画缓存功能（部分内容源不支持，需自行测试），还有翻页模式、预加载、手势、墨水屏优化设置等许多阅读体验细节的设置，应该是算目前漫画阅读软件里面细节做的最好。", "整体来说，github开源项目、免费、无广告、内容源丰富、阅读体验设置功能强大、适配多个系统，非常能打的一款漫画阅读软件，硬核推荐！"], "p": ["Github开源公益项目，完全免费", "适配安卓、iOS、鸿蒙系统、Windows、macOS、Linux", "可自定义漫画源，自带包子、如漫画、拷贝、G站、Komiic等数十个插件", "部分漫画源支持缓存功能", "界面暂无广告"], "c": ["部分插件可能无法使用或加载速度慢"]}, "顶点小说": {"h": ["顶点小说是一个提供免费小说、漫画阅读的安卓APP，小说更新速度不错，而且阿硬尝试搜索的一些小说都能找到。在阅读体验方面，顶点小说支持小说下载阅读、夜间模式、听书、颜色字体设置等功能，而且APP内暂时没有发现广告和使用限制，好评～", "如果不知道看什么，那么可以试试顶点小说底部菜单栏的「寻书」功能，可以设置几个标签自动给你推荐一本与这几个标签匹配的小说。不过阿硬设置后发现无法清零重新选择，而且阅读功能也无法像其他小说那样设置，这点体验上略差一些。"], "p": [], "c": []}, "heibai弹幕": {"h": ["heibai弹幕是一款番剧丰富的动漫APP，以安卓客户端为主。动漫库的内容较为全面，提供的内容可覆盖中国动漫、日本动漫、美国动漫等，且画质较高，普遍的一般为1080，部分影片最高可支持4K画质。", "heibai弹幕的界面与 动漫共和国 非常相似，都有较多弹幕、可支持缓存功能。但两者相比之下，heibai弹幕的番剧库更全面一些，且部分影片也能支持4K。"], "p": ["资源覆盖全面：国漫、日漫、美漫等", "弹幕数量较多，且可支持番剧缓存功能", "部分番剧可支持4K画质"], "c": ["暂无明显不足"]}, "青空次元": {"h": ["青空次元是一个同时支持网页、Android、iOS三端的追番软件（iOS需自签名），根据官方提示目前Windows、macOS还在开发中。除了多端开发能力强之外，番剧库也很丰富，中国、日本、韩国、美国等地区的动漫作品都有入库，不过不支持按照国家地区进行筛选。", "与大部分的番剧网站/APP不同，常规的一般都是采用付费线路或聚合多站线路的模式，而青空次元则是自建线路，确实比较用心。自建线路的优势在于画质、稳定性都是可控，不受限于其他。但缺点也比较明显，单一的线路失效会导致无法播放，而且更新完全靠自己，工作量较大。", "阿硬发现青空次元还可以支持「配音演员」筛选的功能，单独设计了一个配音演员的列表，点击可以查看Ta参与了哪些作品的配音，比较有意思又贴心的一个功能页面。", "整体来说，青空次元算是近期较为强悍的一个动漫产品。如果你是安卓用户，那么非常推荐你安装客户端，能够更好的支持影片缓存、弹幕视频、一起看等功能。"], "p": ["自建片源服务器，画质1080起步", "支持多端：网页、Android、iOS", "可支持番剧缓存、一起看等功能", "页面暂无广告"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "AniCh动漫弹幕网": {"h": ["AniCh再次回归！！！感谢热心硬友 加里奥 的硬核分享！", "AniCh动漫弹幕网（原像宿动漫）是一个提供高清动漫资源的追番平台，目前已支持网页、Android、Windows、Macos、Linux、iOS、鸿蒙多个系统客户端，对于各个平台的用户都可以兼顾到。其中iOS的版本非APPStroe上架的版本，需自签名后才可以使用。", "与像宿动漫的多端体验一致，网页端以在线观看为主，而各个客户端则支持影片下载的功能。各端的播放体验也都保持一致，支持弹幕视频、多线路切换、小窗模式等功能。", "在内容方面，AniCh提供日本、中国、韩国、美国、Netflix等全网各个国家地区的动漫作品，累计更新约有30，000余部番剧。阿硬初略的使用了下，其中大概有超过15,000是可正常播放的，早期的资源大多都已经是「无资源」的状态。", "总之，AniCh动漫弹幕网的回归给了动漫用户新的选择，高清、无广告、多端支持、可下载，还不抓紧关注起来～"], "p": ["开源、免费、无广告", "支持网页、Android、Windows、Macos、Linux、iOS、鸿蒙多个客户端", "支持多线路下载（客户端专享）", "支持各个国家地区的动漫资源更新"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "橘汁视频": {"h": ["之前刚推了一款 新橘子视频 ，这次又来了一个「橘汁视频」，这款号称是原团队的大作。之前阿硬体验了下，广告有点多，所以没有做推荐。但是今天又测试了下，发现已经添加了弹幕接口和4K线路，那必须推荐来一波～", "橘汁视频是一款追剧APP，已支持Android端、TV客户端，iOS版本月底发布，到时候阿硬会第一时间更新。在内容方面，影库覆盖全面，提供电影、电视剧、综艺、动漫、短剧的相关影片。同时，橘汁视频提供了多条高清、无广高的播放线路，且弹幕数量多，对于日常追剧需求可以很好的满足。", "不过部分的功能有限制，如影片缓存灯需要观看广告才能解锁，观看一条视频解锁一部影片的缓存，比同类APP频率高太多，打个差评！", "整体而言，功能有限制、速度不稳定是最大的BUG，其他方面都不错，尤其是在多端支持方面。无论是橘汁，还是新橘子，都可以安装体验下，哪个舒服用哪个。"], "p": ["支持Android、iOS三端", "多条高清、无广告的播放线路", "支持4K画质的播放和缓存", "弹幕数量多"], "c": ["影片缓存等功能需要观看广告解锁"]}, "奇酷音乐": {"h": ["奇酷音乐（奇酷星球）是一个界面非常简约的安卓听歌APP，曲库以及导入歌单等功能均以酷我为主，暂时还不支持其他平台，如果平常听国内平常多一些，曲库可以满足日常的听歌需求。", "相较于其他同类的听歌类APP，奇酷音乐已经算非常简约了，首页就是各种歌单推荐和搜索功能。可以在「我的」页面进行本地音乐管理、歌单导入以及听歌的基本设置（歌曲默认音质等都需要在这里先提前设置好），属于简单、易上手的一款听歌APP。", "虽然说界面结构简单，但是播放页的功能还是有点小硬核的，支持均衡器、歌曲信息编辑、定时、封面保存、歌词编辑、铃声设置等功能，比同类的APP在细节上略胜一筹～点赞！"], "p": ["支持均衡器、封面下载、铃声设置等功能", "支持标准、无损音质的歌曲试听及下载", "界面暂无广告"], "c": ["暂无明显不足"]}, "开源阅读": {"h": ["开源阅读是一款非常强大的阅读APP：无广告、完全免费、可自定义书源、自定义规则，同时支持导入本地文件，目前支持安卓手机系统。所以，无论是你是想要看小说、看漫画、阅读电子书、听书等，通过自定义书源都可以轻松实现。自定义规则的话可以订阅，也可以自己添加（对小白有些难度，可以跳过）。", "开源阅读支持高度自定义阅读界面，比如字体、颜色、背景、行距、段距、加粗、简繁转换、翻页特效等，还支持朗读模式、替换文中关键词等功能。", "总之，开源阅读是一款强大、良心的阅读神器，无论你有看小说、看漫画还是电子书的需求，或者是听书的需求，全网的各种资源都任你订阅！"], "p": [], "c": []}, "泰圈": {"h": ["泰圈是一款专注腐剧资源的网站，不仅限于泰剧，汇集了来自泰国、中国、韩国、日本、欧美等国家的腐剧影片，内容非常专注，更新速度快。", "在观影体验方面，泰圈做的也不错，支持弹幕视频，而且弹幕数量较多，并且可以支持缓存、投屏等功能。尽管只有一条播放线路，但播放速度、加载加速都很快。", "之前阿硬推荐的另外一个腐剧APP 泰剧兔 ，两个软件无论在定位、内容还是界面等方面都非常相似，唯独不太一样的是泰剧兔的部分影片支持多条线路切换，而泰圈暂时还以单线路为主。但两者相似度极高，选择哪款都可以，所以阿硬在下载链接也附带了两款软件，建议都安装体验下。"], "p": ["支持影片缓存功能", "弹幕数量较多"], "c": ["暂无明显不足"]}, "Animius": {"h": ["Animius是一个Github开源的免费动漫APP，以Android端为主（应该可支持TV模式，阿硬暂未测试）。支持多数据源模式，内置silisili、Mxdm、GirlGirl、Agedm、Cycanime、AnFuns、Gogoanime、Yhdm、nyafun等内容源，经过测试，部分的内容源无法使用。", "因为采用的都是第三方的内容源数据，所以画质方面都由第三方网站决定，选择你熟悉的或合适你的内容源做为主力追番即可，并且还支持弹幕和缓存功能。", "之前阿硬推荐过 LaQoo动漫，这两款APP都从界面、功能、内容源、多端支持方面都高度相似，较大不同的地方是Animius可以支持弹幕观看，而LaQoo没有弹幕功能。", "整体而言，无论你是找日番、国番还是美番，还是追求弹幕视频，Animius的多数据模式都能满足你的需求。APP包整体才4.3Mb左右，可谓是一个小而强悍的追番神器！"], "p": ["开源、免费，且无需登录", "支持多数据源，且弹幕数量较多", "界面无广告"], "c": ["弹幕视频只能观看无法发送"]}, "漫小社": {"h": ["漫小社是一个安卓端的漫月阅读软件，漫画资源丰富，无论是中国漫画、日本漫画还是韩国漫画的资源都有提供，并且能够支持漫画缓存、追更等功能，阅读模式也可以进行各种自定义，如翻页模式、翻书速度、音量键翻页等。", "如果找不到合适的漫画，也可以在「我的」里面找的「找漫画」，提交自己的观看需求。不过这个功能阿硬没测试，有需要的童鞋可以试试。"], "p": ["支持漫画缓存功能", "提供「找漫画」入口，有想看的直接提需求"], "c": ["暂无明显不足"]}, "哔哔音乐": {"h": ["阿硬推荐过不少音乐类的APP和网站，这些主要是基于几大主流音乐软件平台作为曲库，这次带来一款曲库不一样的APP，基于B站接口的音乐APP客户端——哔哔音乐。", "哔哔音乐是一款专注提供哔哩哔哩音乐的APP客户端，支持Android、Windows客户端，免登录、开源、免费、无广告。按照哔哔音乐开发者的说法，利用B站接口然后将B站众多的音乐视频聚合、提取并制作成歌单（阿硬也不是很懂），很厉害子的样子。总之，我们通过哔哔音乐实现了B站歌曲自由的目标（撒花）～", "哔哔音乐APP整体比较简洁，主要就是搜索、广场、我的歌单几个模块，有什么想听的歌曲直接搜索就可以了。在设置中也有歌单源设置，不知道具体有什么作用，也没看到开发者的相关介绍。除了听歌外，哔哔音乐也支持歌曲下载功能，但只能支持标准音质，没有无损音质的选项。", "如果你是B站的忠实用户，同时对音质的要求没那么高的话，要么绝对可以试试哔哔音乐。"], "p": ["开源、免费、无广告、免登录", "支持Android、Windows双端", "支持标准音质歌曲下载"], "c": ["暂无明显不足"]}, "ZY Player": {"h": ["ZY Player是一款开源、跨平台的PC电脑端视频播放器，支持Windows、macOS，简洁无广告，所以这款软件从推出到开源，就一直受到众多用户的喜爱。不过由于某些原因，原作者已经不在维护，当前的版本由其他大佬根据开源代码进行二次开发，UI界面更易操作，可玩性依然很高。", "和TVBOX一样，ZY Player可以聚合大量的影视接口，让用户不登陆网站就能观看到全网的各类资源。除了影视资源外，电视节目、付费解析等功能都可以支持。不过这类软件的缺点也明显，虽然没有了网页广告，但聚合的影视接口大部分都是内置影片广告，清晰度和速度就要看缘分，这点上和影视网站、影视APP就形成鲜明的对比。", "以下接口包含影视、电视、网盘、解析源，如需单独配置电视直播，可前往 ZYPlayer直播源接口配置地址 页面获取最新直播源接口配置地址。"], "p": [], "c": []}, "囧次元": {"h": ["囧次元是一个动漫资源丰富的追番软件（安卓端），提供在线观看国漫、日漫、美漫等，更新速度也较快。基础功能做的也比较齐全，如追番日历、影片缓存、弹幕视频等功能，而且评论和弹幕数量都比较丰富。", "不过目前线路默认只有一个，而且没有切换线路的入口。阿硬测试了下，基本都能够播放，暂时没有遇到影片失效的情况。", "需要注意的是，很多功能需注册才能够使用和操作，目前只支持QQ邮箱，暂时没有其他邮箱的选项，所以如果没有QQ邮箱还需单独注册。", "整体来说，和 动漫共和国、heibai弹幕 比较像的一款追番软件，弹幕和评论都较多，非常适合喜欢弹幕的童鞋。"], "p": ["支持弹幕视频（弹幕数量较多）", "支持番剧缓存"], "c": ["暂无明显不足"]}, "GumanMusic": {"h": ["孤男音乐（GumanMusic）是一款Github开源的桌面音乐播放器，已适配支持Windows、macOS、Linux系统。兼容洛雪音乐音源插件，并且内置了一些，你可以关闭、开启，或者手动导入。这些音源插件你可以设置定时检查更新，确保音源那插件的有效性。", "使用孤男音乐之后，有一个特点是阿硬很认同的，那就是「搜一首歌，不必先想它在哪个平台」，用户本质就是找歌，能找到歌曲直接播放，而没必要去硬磕属于哪个平台曲库，并且播放失败会自动换平台播放。这种模式会让用户的听歌更贴近本质，告别传统搜歌模式，化繁为简。", "除了试听外，还能够支持歌曲的下载、歌单导入等功能，不过歌单导入目前只能支持某云的歌单，其他平台暂时不支持，如果需要导入其他平台歌单，可以先将其他平台的歌单导入到某云音源后再导入到GumanMusic。", "现在孤男音乐还是一个全新项目，但真的很适合不喜欢折腾的用户，安装就能用，如果你是PC听歌用户，阿硬非常推荐你体验一把。"], "p": ["Github开源公益项目，完全免费", "内置多个落雪音乐插件地址，并可自动更新最新音源插件", "界面暂无广告"], "c": ["暂无明显不足"]}, "彩读": {"h": ["彩读是一款功能强大的本地小说阅读器，以PC端为主，支持Windows、macOS、Linux三端，同时也在Github开源发布。软件作者介绍这是一款小说阅读器，但实际可以支持.txt、.epub、.mobi、.azw3、.fb2、.fbz、.pdf、.chm等格式的内容自动识别，无论是小说还是电子书阅读都没压力。", "与传统的阅读软件不同，彩读自带了一套「上色」算法，通过一套高亮规则对内容进行着色，让阅读变得多姿多彩，比较有意思的一个特色功能。除此之外，还自带了Ai阅读助手，能够帮你分析内容，并且支持生成思维导图和词云图，很强大！其他基础的阅读功能也都支持的比较好，如划线高亮、编辑修改模式、语音朗读、繁简互转、角色卡生成、主题切换等等。唯一的遗憾，暂时没有移动APP客户端。", "还要特别强调一个功能，彩读可直接支持「开源阅读」的书源导入。除了本地阅读外，也可以把彩读当做一个自带书库的阅读工具。", "整体来说，彩读是一款非常强大且风格独特的PC阅读客户端，无论是读书还是看小说都是不错的选择。"], "p": ["完全免费，github开源软件", "支持导入开源阅读的书源地址，海量书籍任读", "个性内容上色，自定义高亮词，给你独特的阅读体验", "自带AI阅读助手，帮忙分析剧情（支持生成 思维导图 / 词云图）", "软件界面暂无广告"], "c": ["暂无明显不足"]}, "KA music": {"h": ["KA music是一款酷狗音乐概念版的第三方音乐播放器，以PC端为主，目前支持Windows、macOS、Linux，如果是手机用户还是建议用原版的更方便。KA music是Github开源项目，基于.NET开发，有开发基础并有兴趣的童鞋可以前往Github查看。", "根据官方的说明，KA music能够支持自动签到领取VIP的功能，不过阿硬测试了下，在软件内没有找到开关和说明。之前阿硬推荐过的另外一款 MoeKoe Music 同样也是酷狗概念版的第三方PC客户端，两者很相似，都是开源软件、PC客户端、能够同步概念版歌单、自动领取VIP等，而且都不支持下载功能。但相比之下，MoeKoe Music细节完成度上略好一些。", "除了酷狗的音乐外，KA music也只会本地音乐扫描和歌单的建立（暂时不支持导入其他软件歌单）。", "整体来说，作为酷狗音乐概念版的第三方软件，KA music和MoeKoe Music都很相似，UI有不同的风格，可以根据自己的喜好选择。"], "p": ["完全免费的Github开源音乐软件", "可自动签到领取VIP（未验证）", "界面暂无广告"], "c": ["暂不支持下载等功能"]}, "Any Listen": {"h": ["提起 洛雪音乐 的话，大部分用户都不陌生，是目前最强的音乐客户端，能够支持桌面、手机等多端，并且音源非常强悍。这次，洛雪音乐的作者又带来了新的作品 —— Any Listen。", "Any Listen目前是一款主打桌面端的音乐客户端，支持Windows、macOS、Linux三端，同样在Github开源，不过暂时还不支持手机客户端。如果你熟悉洛雪音乐的话，那么Any Listen操作起来也陌生，很多地方都有作者的风格延续。", "但与洛雪音乐不同的地方在于，这次Any Listen引入了「扩展商店」的概念，不仅仅是音源，而是能够将很多的API都直接集成进来，包括洛雪音源的添加都是通过扩展插件的形式实现的，拓展插件目前还添加了 GD音乐台 这款强大的内容源（需要自行配置API接口）。", "再来说下不足，虽然能够兼容洛雪音源，但有些功能还是有缺失的，比如不支持下载功能，以及移动客户端，歌单的导入路径依然比较长，不容易被操作。所以如果你有下载或移动端的需求，那么依然建议你继续使用洛雪，Any Listen作为一个全新的客户端，还是需要一些时间更新、迭代。"], "p": ["Github开源的免费音乐播放器，支持Windows、macOS、Linux", "支持洛雪音源导入、GD音乐台、WebDAV数据同步（需自行配置）", "界面暂无广告"], "c": ["不支持下载功能"]}, "星河音乐TV": {"h": ["星河音乐TV是一款电视端的听歌软件，没有任何广告，支持 洛雪音源 的导入，并且内置了多条洛雪音源，安装后就能使用，自带的音乐可以满足正常的听歌需求，不过内置歌单容易失效，失效记得及时更新。", "因为软件是基于洛雪音乐进行二次开发的原因，所以洛雪的不少功能都能支持，比如歌单导入、歌单推荐，对于电视听歌来说太方便了，之前阿硬推荐的TV端音乐软件都不能导入歌单，这点上星河音乐TV做的就很棒。", "电视端的听歌软件确实很稀缺，作者能够把洛雪进行修改、适配电视端，方便很多用户，给作者点赞，给热心推荐硬友达文西点赞！"], "p": ["免费、安装即可使用", "支持洛雪音源的导入（洛雪音源列表）", "界面暂时无广告"], "c": ["暂无明显不足"]}, "PhotoCraft": {"h": ["PhotoCraft一款纯Rust打造的图像编辑器，Github开源项目，适配Windows、macOS、Linux、FreeBSD等操作系统。可以简单的理解为重构版Photoshop，界面与PS一致，并且支持PSD分层文件处理，图层、蒙版、调整图层、图层样式、文字、矢量和画笔等功能一个都不少。", "重要的是，完全免费，让你告别Adobe的付费订阅。之前对于破解版的Photoshop弹窗，需要强制付费订阅才能使用，而PhotoCraft这样开源的产品则正好成为平替的最佳选择。", "阿硬测试了下，使用起来跟PS差不多，不过某些操作感没有PS那么顺（还是使用习惯少，不太习惯某些细节的操作和显示逻辑），但整体的还原度还是很高，适应一段时间应该问题不大。"], "p": ["Photoshop平台产品，Github开源项目，完全免费", "适配Windows、macOS、Linux、FreeBSD", "与Photoshop同样的操作界面与习惯，支持原生分层PSD处理", "界面暂时无广告"], "c": ["暂无明显不足"]}, "宝盒TV": {"h": ["宝盒TV是一款基于TVBox开发的追剧软件，支持安卓手机、TV电视双端，与tvbox、影视仓最大的不同在于内置了多个仓源，无需任何配置，安装后即可直接追剧，非常方便。软件整体延续了TVBox的内核逻辑，可支持弹幕观看，无广告，操作较为简单。", "之前另外一款内支仓源的小苹果/及时雨盒子开始付费了，所以阿硬会陆续再整理一些有内置源的追剧软件供大家选择。"], "p": ["支持Android、TV双端", "内置仓源，安装后即可使用", "弹幕数量较多（手机端，仅限观看弹幕）"], "c": ["暂无明显不足"]}, "Biu": {"h": ["Biu音乐播放器是一款基于哔哩哔哩（B站）公开接口的跨平台桌面音乐播放器，目前可支持Windows、macOS、Linux操作系统，同时也是一个Github开源项目。安装后需要扫码登录，可同步B站收藏夹、稍后再看、历史记录等信息，并且可支持批量下载（支持视频文件以及提取视频中的音频下载）。", "软件整体比较简洁，内置浅色和深色主题，不过安装后记得登录才能播放完整音乐。", "整体来说，针对B站的音乐软件比较稀缺，Biu非常适合在B站有听歌习惯的用户，而且可以把平常收藏的视频中的音乐直接提取出来下载，非常方便。"], "p": ["支持同步B站的收藏夹、稍后再看、历史记录等数据", "支持批量下载（支持视频文件以及提取视频中的音频下载）", "软件界面暂无广告"], "c": ["暂无明显不足"]}, "PisaMusic": {"h": ["PisaMusic是一款即装即用的音乐播放器，支持安卓、Windows双端。内置了国内几大主流平台、JOOX、Jamendo等十余个平台的音乐曲库，能够覆盖从中文到海外的绝大部分歌曲，很强悍。之前阿硬推荐的洛雪音乐、MusicFree等软件都需要通过添加音源才能实现这么多的平台支持，而PisaMusic可以做到即装即用，对新手和不喜欢折腾的用户非常友好。", "功能方面，PisaMusic也做的非常全面，除了常规的歌单推荐，还能够支持歌单导入功能，几大平台都没问题。下载歌曲的细节也考虑的非常到位，能够支持单曲下载、批量下载，而且从普通音质到母带音质都能够支持，最多可支持10+种音质选择（音质可选项与原平台有关），如果需要超高音质的也可以告别付费直接下载。", "不过下载的话有配额限制，可以通过签到、兑换码、萤火计划等方式来提高配合，具体配合可在APP内查看详细说明。还有些比较细节的小功能，比如一起听（多人组房间）、变速变调、写入NFC等功能，适合各类有需求的用户，考虑的很周全。", "整体来说，曲库全面、可批量下载、顶格的音质选择，是一个很硬核的音乐软件！"], "p": ["即装即用，无需导入音源", "支持国内几大主流平台、JOOX、Jamendo等十余个平台的曲库", "支持歌单推荐、歌单导入功能", "支持批量下载功能，可选从普通音质到母带音质等十多种音质", "页面暂无广告"], "c": ["暂无明显不足"]}, "酷狗概念版": {"h": ["酷狗音乐是腾讯旗下的音乐产品，与QQ音乐等共享全网海量正版音乐，无论你喜欢听小众还是周杰伦等歌手的正版音乐，这里都可以找到。酷狗概念版是属于酷狗音乐的一个分支，同样的曲库和音质，但是界面、功能更加简洁和年轻化。", "某些原因，现在可以免费听歌的网站和软件越来越少，阿硬也在努力搜寻。现在可以通过一些活动，免费领取酷狗概念版VIP，正版音乐现在也可以免费听，白嫖的机会不能错过！这个活动已经进行一段时间了，结束时间不确定，且用且珍惜吧。"], "p": [], "c": []}, "LightNovelReader": {"h": ["Light Novel Reader是一个免费、开源的轻小说阅读软件，目前支持Android系统，内置了多个内容源，更新速度不错。", "作为Github开源软件，LightNovelReader同样具备无广告、免费、轻量、内置多源的优点，且小说内容支持缓存模式，还可以直接导出epub格式的文件，方便内容在不同客户端的迁移。", "在阅读细节方面，开发者考虑的比较到位。在小说详情页，可以设置「仅显示未读」章节，方便快速点击最新章节。在阅读页面，设置同样是可视化的操作，如字体大小、行间距、字重、颜色、字体、背景、翻页模式、边距等，设置完可以快速有一个预览的变化。", "整体来说，这类再Github开源的项目都可以放心使用。不过这个开源项目的名字略长，能够再简洁、有特点一些会更方便用户记忆。"], "p": ["内置多个轻小说内容源，更新速度较快", "支持内容缓存", "支持导出为epub格式", "界面暂无广告"], "c": ["暂无明显不足"]}, "MoeKoe Music": {"h": ["之前阿硬曾经推荐不过不少网易云音乐的第三方客户端和网站，比如 Alger Music、mmPlayer、Splayer 等，很少会有其他平台的第三方客户端。今天，有用户推荐了第一款基于酷狗音乐的第三方客户端 —— MoeKoe Music，让听歌平台可以有更多的选择，阿硬这里做下简评推荐。", "MoeKoe Music是一款由 阿珏酱 发布的开源、简洁的酷狗音乐第三方客户端，界面风格偏向日系二次元（从开发者的名字可以看出来）。从2014年11月的1.0版本到现在的1.1.6版本，迭代频率比较高，而且同时支持Windows、Macos、Linux三端，在PC方面支持的很全面。", "MoeKoe Music的界面比较简洁，去除了一些繁琐的功能，以在线听歌为主。目前支持酷狗音乐账户登陆、每日推荐歌曲、歌词显示等功能，其他的一些功能还在陆续开发、迭代的过程中。重要的是，在MoeKoe Music登陆后每日自动领取VIP, 那么就可以将自己歌单、付费歌曲都可以畅听，非常方便，而且可以选择播放无损音质。", "不过还有不少功能没有加进来，比如MV播放、歌曲下载等，这里只能等待作者逐步更新。如果需要下载歌曲，可以看看阿硬推荐过的其他 无损音乐下载 网站。"], "p": ["为数不多的酷狗音乐第三方客户端", "免费、无广告"], "c": ["暂不支持下载等功能"]}, "动漫共和国": {"h": ["动漫共和国是一个追番APP，目前支持Android、Windows、iOS（需自签）三端，内容涵盖了日本、中国、美国等地区的动漫资源。其中日本动漫的资源支持度更好一些，国产动漫有不少都没有入库。", "阿硬测试了下，动漫共和国的播放线路非常快，画质也非常高清，弹幕数量与动漫热度有关。不过部分功能（如缓存功能）需要兑换会员才能使用，略有不便。", "综合来说，播放速度快、画质高清是优势，但是部分功能没对普通用户开放，而且看APP公告后续还会广告，是否长期使用需要看自己的使用习惯。"], "p": ["覆盖日本、中国、美国动漫资源（以日本动漫为主）", "画质高清且播放速度快", "支持多端：安卓、Windows、iOS（未签名版）"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "PiliPlus": {"h": ["PiliPlus是一款在Bilibili第三方客户端，适配并支持Android、iOS、Windows、macOS、Liunx等系统（iOS需自签名），无论是电脑还是手机、平板都可以支持。", "作为一款在Github开源的软件，PiliPlus的更新、维护频率都比较高，而且没有广告干扰，非常清爽、干净。", "无论是音乐还是视频的第三方客户端，普遍都会对界面功能进行优化，仅保留一些常用功能，让观看更流畅，在这一点上PiliPlus做的很出色，Github已经获得了6K的Star！如果你是小破站的用户，那么不放试试PiliPlus。", "特别说明，这只是第三方客户端，仅数据与官方一致，但付费内容依然需要开通大会员并登录才可获得相应的特权。"], "p": ["多端支持全面：Android、iOS、Windows、macOS、Linux", "免费、开源、无广告"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "LX Music TV": {"h": ["LX Music TV是一个基于洛雪音乐的第三方电视客户端，即可导入洛雪音乐音源，对于习惯洛雪音乐的用户应该操作起来都不陌生，很多功能比较相似，比如平台切换、歌单推荐、音源导入等。", "不过特别说明下，LX Music TV的音源目前仅支持本地音源导入，而且需要手机或电脑协同导入才行。音源导入和歌单导入的流程一样，在播放源管理界面，打开HTTP服务器后，直接在另外一台设备打开该IP地址，根据提示导入即可。记得提前把本地音源下载到另外一个设备。", "之前阿硬推荐过的星河音乐TV也可以支持洛雪音乐的音源导入，两者都算是填补了没有洛雪音源电视版的空缺，如果需要在电视上安装，建议都安装下，选择适合自己的电视端洛雪音乐。"], "p": ["支持歌单导入、歌单推荐等", "支持洛雪本地音源的导入（洛雪音源列表）", "界面暂时无广告"], "c": ["暂无明显不足"]}, "云风阅读": {"h": ["云风阅读是一款小说阅读APP，以安卓端为主。最大的特点是自带200+小说源，无需任何设置打开即用，对不喜欢折腾的用户非常友好。自带内容源的另外一个优势就是相当于一次搜索同时查找200+网站的资源，比单个网站查找更高效，且结果更容易被匹配。", "除了小说内容丰富外，云风阅读的UI界面也设计的很清爽、有特色，而且整个APP没有多余的模块，完全围绕小说阅读而做，既精炼又不失体验。不过阿硬使用的过程中也发现了一点小问题，虽然显示可以支持缓存，但实际不存在缓存小说的界面，也没有状态标注。", "整体来说，云风阅读的广告少、内容源丰富、阅读体验较佳，是个小说阅读的不错选择。"], "p": ["内置200+小说源，打开即用", "界面UI设计精美，整体阅读体验较佳"], "c": ["无法查看缓存状态和列表"]}, "Fly音乐-Plus": {"h": ["Fly音乐-Plus是一款以安卓端为主的免费听歌软件，内置多条音乐线路，可覆盖国内的主流平台曲库。除了听歌之外，也支持歌曲的下载，目前支持标准音质、高品质、无损音质的下载选项。", "目前音乐类APP支持MV观看的并不多，之前阿硬也推荐过几个（点此查看），现在这个「小家族」又增添了一员。这次新增的Fly音乐可以支持MV观看和下载，非常适合喜欢收藏和观看MV的童鞋。", "不过也有点小不足，虽然可以支持歌单导入功能，但仅支持Q某音乐，对其他平台用户有些影响，不知道后续的更新是否会迭代这个模块，拭目以待吧。", "整体来说，Fly音乐适合找歌曲，也适合做本地音乐播放器，还能支持无损、MV下载，非常值得安装体验～"], "p": ["内置多条音乐线路，覆盖主流曲库", "支持无损音质、标准音质的歌曲下载", "支持MV在线观看和下载"], "c": ["暂无明显不足"]}, "Otter Music": {"h": ["Otter Music（水獭音乐）是一个Github开源的免费音乐播放器，以安卓端、网页端为主，不过经过阿硬测试，网页端使用还不稳定，建议优先使用安卓端。目前支持七个平台的曲库资源，基于 GD音乐台 的API开发，所以曲库资源基本是一样的。", "除了曲库丰富外，Otter Music的各项功能也比较强，比如可以支持歌单导入、批量下载等功能，而整个软件又非常小巧，不到2.5MB的体积。", "整体来说，无论听歌还是下载歌曲，Otter Music都可以比较好的满足需求。"], "p": ["Github开源的免费音乐播放器", "聚合多个平台的曲库（基于GD音乐库API）", "支持歌单导入", "支持歌曲、歌单的批量下载"], "c": ["暂无明显不足"]}, "AuvFun": {"h": ["AuvFun是一个聚合模式的追番软件，内置了十余个动漫软件/网站的资源和线路（未标明具体站点和软件名称），跟之前推荐过的 Animius、Animeko 的模式很像。这类软件的优势就在于动漫库非常庞大和齐全，无论是中国、日本、韩国还是美国的资源都能快速找到，非常方便。", "同时，AuvFun的日常追番功能也算齐全，比如弹幕视频、缓存功能以及一起看功能。不过弹幕视频的数据不算多，可能跟源站有较大关系。一起看这个功能比较实用，而且动漫软件里面较少有这个功能，非常适合异地的朋友一起追番。", "整体来说，资源多、线路选择多，还支持一起看功能，如果对弹幕没什么要求的话还是比较推荐。"], "p": ["聚合十余个动漫软件的资源和线路", "可支持番剧缓存、一起看等功能"], "c": ["切换线路的按钮不明显"]}, "拾光集": {"h": ["拾光集是由硬友 包子 开发的一款集视频、小说、漫画、听书、短剧、电视直播一体的娱乐软件，根据开发者自己的需求开发，完全免费且无广告。软件整体非常简约，没有繁琐的设置和操作，专注阅读、观看的本身。", "内容采用聚合模式，已经内置并聚合了多个站点的内容。如视频聚合了厂长资源、注视影院等优质站点，小说聚合番茄小说、owllook等站点，漫画聚合了云漫、包子漫画、如漫画、咚漫等站点。这些站点也非固定，开发者还在陆续的新增和维护。", "不过在某些情况下，加载速度可能会有点慢，所以建议小说和漫画可以提前缓存到本地，阅读的流畅感会更佳。", "整体拉说，内容覆盖全面、聚合多源、免费无广告，是一款很优秀的软件。如果有任何意见或想法，可以直接在软件内跟开发者进行反馈，让整个软件的内容和体验更贴近用户需求。"], "p": ["聚合多内容源，视频、小说、漫画、电视直播、短剧、听书都能稿定", "适配安卓手机、Windows、TV端（与安卓端共用，设置里打开大屏模式即可）", "小说、漫画可支持缓存", "界面暂时无广告"], "c": ["暂无明显不足"]}, "爱看": {"h": ["爱看是一款集追剧、小说、漫画为一体的一站式阅读软件，支持安卓、Windows、macOS三端。软件本身是一个空壳，可通过自定义源的方式获取内容，自定义源可以自己编写，或使用他人提供的源文件。初次使用软件，可以在资源中心添加示例源，里面包含的资源已经很丰富。", "阿硬试用了下，无论小说、视频、漫画资源，列表页、详情页、播放页/阅读页的UI逻辑都一致，并且都能够支持缓存模式。好处是逻辑统一、操作无压力，不足在于缺少了内容操作的细节，比如小说和漫画的翻阅模式、视频的弹幕模式等等。", "与同类壳儿软件相比，爱看的优势在于资源覆盖类型广，虽然不如专业软件的细节好，但胜在一款软件解决多了多种场景。选择大而全还是少而优，都建议尝试体验下。"], "p": ["可自定义源，涵盖追剧、小说、漫画多种类型的内容", "支持安卓、Windows、macOS三端", "支持内容缓存模式", "界面暂时无广告"], "c": ["暂无明显不足"]}, "爱壹帆": {"h": ["爱壹帆是一个面向海外华人用户的高清影视剧在线观看的网站，提供的内容非常全面，覆盖电影、电视剧、综艺、动漫、体育、纪录片、电视直播等。爱壹帆的影片采用自建片源模式，有效的保证了影片的更新速度、画质、播放速度。线上的播放器也支持弹幕视频等功能，网页版还支持根据画质分辨率筛选。"], "p": [], "c": []}, "嘶哩嘶哩": {"h": ["嘶哩嘶哩Silisili是一个以免费在线观看国番、日番为主的综合型动漫APP，番剧更新速度快，目前已经累计更新了约11,000部的动漫作品。阿硬也测试了下常用的动漫搜索词，都可以找到，完全满足日常追番需求。", "嘶哩嘶哩除了Android、Windows、iPA版的APP，三端内容是一样的，功能也是同步。播放都支持倍速播放、弹幕视频等功能。"], "p": [], "c": []}, "MD3Music": {"h": ["MD3Music是一款酷狗概念版的第三方客户端，以Material3与Apple Music风格体验为核心，官方开发者目前发布是为Android版，而软件采用Github开源的方式，所以已经陆续有了Windows、iOS（未签名）的分支安装包，效果体验与MD3Music的一致。", "不过体验来说的话，还是手机端的体验更好点。同样的界面适配到PC，整体更像是一个放大、横屏版的手机界面。如果你要用电脑端，不妨试试 EchoMusic 或 KA music ，专门做PC端，体验会更好一些。", "除了界面与官方有差别外，功能方面还算比较贴近，比如歌单同步、私人FM、听书、听歌识曲、一起听、云盘等功能都还可以支持，并且也能够直接扫描本地音乐文件进来，非常方便。", "整体来说，重新设计的界面，软件无广告，支持本地音乐，并且还能够领取VIP会员，一款完成度比较高的酷狗概念版第三方客户端，与其他两款PC端相比算是给手机端多一个选择。"], "p": ["Github开源，安卓、iOS、Windows多平台支持", "支持同步酷狗概念版的歌单等信息", "界面暂无广告"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "给梨游戏加速器": {"h": ["给梨加速器是一款致力于帮助玩家解决游戏延时高、卡顿、掉线等问题的游戏加速软件，支持2000+款热门游戏，适配Windows、Android、iOS等设备。"], "p": [], "c": []}, "元力音乐": {"h": ["元力音乐是一款可以畅听全网歌曲并支持歌曲下载的免费音乐APP，目前支持安卓手机系统。除了APP自带的音源外，同样也支持自定义音源的功能，导入自定义源即可搜索各个平台的音乐。", "除此，元力音乐还支持歌单导入功能，无论是网易云、QQ音乐、酷狗音乐、酷我音乐的歌单都可以导入，非常简单，而且不会过滤掉VIP付费歌曲，相比其他软件导入时过滤掉付费歌曲的情况，元力音乐的这个细节就显得非常棒！同时，元力音乐支持Hi-res、无损、标准等音质的歌曲免费下载。", "不过相比其他第三方音乐APP，元力音乐并没有歌单聚合和推荐的功能，播放器功能也弱了一些。不过对于一个没有广告、长期维护的APP，还是要强烈支持～", "元力音乐目前有一个音源，里面包含了六个平台的音源地址，建议安装后导入。", "备用音源"], "p": [], "c": []}, "UZ影视": {"h": ["UZ影视是一款覆盖多平台系统的视频软件，与TVBox、影视仓类似，可以通过自定义源的方式实现观看全网影片。目前可支持Android、iOS、Windows、macOS等多个平台，且更新、维护的频率非常高。与TVBox对比的最大优势，就是可支持PC系统的使用。同样可以支持电脑端的还有 小猫影视 ，可以根据自己的需求选择。", "在内容源方面，主流的一些网站、采集源都可支持添加，日常的追剧基本没什么问题，但整体的内容源数量还是比tvbox略少一些。同样，软件还支持下载、弹幕、直播等功能，但需要折腾一下，有需要的可加入官方的tg群自行研究下。", "阿硬一直以为使用的感受是，功能强大、内容源够用、维护高频，但软件体验比较一般，需要一点时间去摸索，适合很喜欢折腾、动手能力强的用户。"], "p": ["支持多平台系统：Android、macOS、Windows、iOS（iPA签名教程）", "可自定义内容源，支持网盘、直播、影视直连等源"], "c": ["暂无明显不足"]}, "Mihon": {"h": ["提到Tachiyomi，很多漫画迷应该都不陌生，由于版权原因作者已经不再更新，但是Tachiyomi作为github的开源项目，当然不能就这样的停更。作为后继者的Mihon依旧保持着更新，且还可以继续使用Tachiyomi的插件库。", "Mihon是一款开源、免费的漫画阅读APP，整个APP没有广告，支持缓存。可以使用Tachiyomi强大的漫画插件库，国漫、韩漫、日漫、美漫都不在话下，常见的拷贝、包子、Goda等各类漫画站在插件库里面都能找到。如果你习惯于安卓手机端阅读，那么从阅读体验、漫画数量、更新速度来说，Mihon则是无敌的存在～", "虽然插件库强大，但是因为使用解析模式，有部分页面的数据抓取时会失效，导致无法读取到数据。碰到类似情况的话，可以尝试更换其他插件。"], "p": [], "c": []}, "Cmbok": {"h": ["Cmbok是一款聚合漫画与图书的Github开源阅读软件，同时支持Android、Windows、iOS三端（ios需自行签名后使用）。", "作为一款聚合内容源且同时支持漫画和电子书的阅读器，Cmbok的内容和功能都非常丰富。电子书资源无需导入，即可有海量的书籍可以下载到本地进行阅读，从资源的搜索结果来看，应该是引用的Z-Library的内容源，很意外很强大！漫画的话则可以通过口令进行导入，目前已支持27个漫画源，包括拷贝、包子、GODA等知名漫画平台。", "除了内容强大外，功能方面能够支持漫画缓存、电子书下载，阅读的各种个性化设置、听书模式、收藏、书架管理等。", "不过要说缺点的话，电子书的问题比较影响，因为采用的是Zlib的内容源，所以会面临书籍下载速度慢、额度管控等问题，只能通过在线阅读获取书籍，如果只有这种方式，图书的版块就比较鸡肋。", "整体来说，很硬核的一款软件，尤其是漫画来说，强大的内容源、无广告的阅读体验相当不错。电子书的话则可以根据自己的需求选择，如果需要下载的话，阿硬更推荐通过 Olib、Z-Library镜像网站的方式获取。"], "p": ["Github开源，支持Windows、Android、iOS", "支持漫画源导入，已支持拷贝、包子、GODA、SF等20多个漫画源", "默认接入Z-Lib电子书源，支持在线阅读和下载", "界面暂无广告"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "简耽": {"h": ["简耽漫画是一款专注耽美漫画内容的APP客户端，界面非常简约，也没有广告干扰，是一个阅读体验非常不错的APP客户端。", "目前简耽APP的更新速度还不错，缺点就是少了筛选功能，只能通过页面浏览或搜索查找内容。整体来说，内容和体验都不错，适合喜欢耽美的童鞋。"], "p": ["专注耽美系列的内容，更新速度较快"], "c": ["暂无明显不足"]}, "小柠檬": {"h": ["小柠檬是一个同时支持Android、iOS双端的影视APP，内容更新速度快，播放速度流畅，目前广告也比较少，追剧观影的体验不错。除此之外，APP还支持弹幕视频、投屏、缓存等功能，而且没有任何权限要求。作为日常追剧APP，推荐使用。"], "p": ["更新速度快", "广告少"], "c": ["暂无"]}, "幕悦时光": {"h": ["幕悦时光（幕启星河）是一款主打高清追剧的安卓软件，影片库涵盖电影、电视剧、综艺、动漫、短剧等内容。如果你有观看电视直播需求的话，那么幕悦时光也提供了对应的内容，电视直播以央视、卫视、地方频道为主。影视+直播，基本可以满足大部分的娱乐观看需求。", "另外特别说一下，常规的影视剧一般是横屏模式，而短剧一般是竖屏模式，但大部分支持短剧的影视软件都没有做适配，而幕悦时光则很好的适配了短剧，这点阿硬必须点赞～", "在观影体验方面也做的不错，比如影片缓存、弹幕视频、投屏等功能都可支持，而且最高还能支持4K画质（测试线路，但不少新剧都覆盖了）。", "但是，在测试的过程中，阿硬也发现不少播放线路的有效性不稳定，同一个线路的不同影片可能存在无法播放的情况，而且出错频率并不低。另外，首页的热播剧数据也不够及时，都是比较老的影片，运营确实做的很一般。", "整体来说，有亮点有不足，但并不推荐做主力软件使用，毕竟日常使用的话，稳定性、可靠性还是必备条件。"], "p": ["提供了多条无广告的高清线路，最高可支持4K画质", "弹幕数量较多", "可支持影片缓存模式", "支持电视直播功能，以央视、卫视、地方台为主"], "c": ["首页热播剧推荐不够及时", "部分线路不够稳定"]}, "包子漫画": {"h": ["包子漫画是一个提供国产漫画、日本漫画、韩国漫画免费在线观看的综合型漫画网站，内容覆盖全面。阿硬测试体验了下，包子漫画的更新速度非常快，网站整体比较简洁、干净，而且阅读体验不错，暂时也没有太多干扰的广告。", "目前不少漫画APP都是直接采集包子漫画的数据，所以更新速度、质量都可以很放心。"], "p": [], "c": []}, "音阅": {"h": ["音阅是一款简单易用且功能强大的歌曲下载网站，可提供歌曲全信息的下载，如各种格式、歌词、封面的下载。如果你每次下载需要转换格式，那么这里提供了各种歌曲格式供你下载，比如flac、mp3、ogg、aac等格式，都可以根据自己的需要进行下载，非常方便。", "不过阿硬测试了下封面下载，分辨率不是很理想，只有500*500的封面，不够高清，所以这个功能有些鸡肋。", "整体来说，虽然歌曲的画质达不到Hi-res、母带等级别，但也已经可以满足日常的电脑、手机听歌需求，而且歌曲的格式也很丰富，适合日常下载歌曲使用。"], "p": ["提供歌曲、歌词、封面的歌曲全信息下载", "支持flac、mp3、ogg、aac等多种音乐格式的下载选择", "界面暂无广告"], "c": ["暂无明显不足"]}, "爱电影": {"h": ["爱电影4K是一个影片资源丰富的追剧APP，以安卓端为主。影片库包括了电影、电视剧、动漫、综艺、体育、少儿、记录等类别的内容，可以同时支持短剧横屏模式和横屏观看模式，对于喜欢看短剧的童鞋非常友好。", "除了追剧内容之外，还支持电视直播模块（比较隐蔽，在排行分类能够看到），支持400+的电视台资源，不过以国内的为主，如央视、卫视、地方台等。", "在观影体验方面，爱电影4K可支持多条高清、无广告的播放线路，最高可支持4K分辨率的画质，但4K线路非默认线路，需要自己手动去切换。如果需要缓存，也可以在APP内直接操作，并且还有非常丰富的弹幕。", "整体来说，资源丰富、4K画质、短剧模式、电视直播、弹幕功能等集一身，无论是追剧还是看电视，确实很优秀的一款追剧软件，非常值得推荐！"], "p": ["多条4K画质、无广的播放线路，可支持影片缓存功能", "支持短剧观看模式", "支持弹幕视频，且弹幕数量丰富", "支持400个电视台直播，以央视、卫视、地方为为主"], "c": ["暂无明显不足"]}, "猩球音乐": {"h": ["有时候通过网页下载的歌曲还需要再通过各种步骤导入到手机，流程略显繁琐。之前阿硬推荐过的 空痕音乐 就是一款下载歌曲的APP，今天再来推荐另外一款——猩球音乐，帮你轻松规避下载再导入的步骤。", "猩球音乐是一个专注歌曲下载的APP客户端，界面简单易操作，想要什么歌曲直接搜索就可以，还可以通过系统的各类歌单进行下载（不支持批量下载），可选择无损、高品质、标准等几种音质下载。同时还支持在线试听，但不支持整个歌单试听，有点遗憾，如果这个能支持的话就可以当作一个播放器使用。", "除了以上功能，猩球音乐还支持酷某音乐的歌单导入。那么问题来了，如果想导入某Q音乐、某云音乐、酷某音乐等歌单怎么办？简单，直接将这些平台的歌单转换导入到酷某音乐，然后再将歌单绑定到猩球音乐，就可以轻松Get自己的歌单进行下载～"], "p": ["免费且无广告", "支持无损、高品质、标准等多种音质下载", "支持酷我歌单绑定"], "c": ["暂无明显不足"]}, "MusicFree": {"h": ["MusicFree是由大佬 猫头猫 开发的一款免费、开源的本地音乐播放器，同时支持Android、Windows、MacOS、Linux这几个客户端，很强大！MusicFree安装后就是一个纯粹的本地音乐播放器，但可以通过配置「插件」地址实现定制化的个人音乐软件，无论是榜单、试听、下载都完全不在话下，同时还支持QQ音乐、网易云音乐、酷我音乐等歌单导入功能。", "是不是很像之前阿硬推荐过的影视APP TVBox、影视仓？没错，他们都属于空壳类的软件，通过配置源地址实现观影和听歌自由！", "另外，iOS的小程序下架了，所以暂时无法使用，恢复后阿硬会第一时间更新。"], "p": [], "c": []}, "Omofun": {"h": ["Omofun是一款资源丰富的在线追番软件，已支持Android、Windows、iOS（需自签名）等多种设备，且资源覆盖全面，国番、日番、韩番、美番等内容都有提供更新，可以满足日常追番需求。", "在播放界面，Omofun提供了多条线路，但只有两条为高清、无广线路，所以观看时推荐靠前的线路，效果最佳。在功能方面，Omofun支持弹幕、缓存等功能，且弹幕数量很丰富，不过缓存的话需要观看广告才可解锁权限。", "有一个比较有意思的地方，Omofun在观看视频时需要通过观看广告解锁观看权限（也可以选择不观看，但每次都会弹提示），但APP界面并没有广告，这跟其他多重广告的APP还是有些差异。", "整体来说，观看一个广告解锁24小时观看权限，那整体观看体验还算不错。"], "p": ["内容覆盖全，涵盖了中国、日本、韩国、美国等地区的番剧作品", "网站界面暂无广告"], "c": ["每天需观看广告才可解锁观看权限", "iOS需自签名后才可安装（请参考自签教程）"]}, "鸭鸭歌游记": {"h": ["鸭鸭歌游记是一款专为0-4岁宝宝设计的全球经典儿歌软件，汇集世界各地的优质儿歌内容，如中国、美国、英国、法国、德国、日本、韩国、俄罗斯等国家的经典儿歌与童谣，支持按年龄、类型、国家分类展示，并且为每一首歌曲都配有精美插图和中英文双语标题，让宝宝感受世界文化。", "之前阿硬也见过一些儿歌的网站，但是需要下载或单首播放，使用起来不方便。而鸭鸭歌游记的出现则让阿硬眼前一亮，客户端的形式更适合现在的带娃场景，可以根据自己的需求为宝宝播放不同语种的儿歌，宝妈必备！", "不过唯一的遗憾，目前仅支持Android客户端，暂时还没有iOS端（不过看官网消息已经在开发中）。但总体来说，非常亮眼和稀缺的一款儿歌神器，墙裂推荐～"], "p": ["歌曲完全免费，且无需注册，安装即可使用", "支持中国、美国、英国、法国、德国、日本、韩国、俄罗斯等多个国家的儿歌曲库", "界面暂无广告"], "c": ["暂无明显不足"]}, "小柚子": {"h": ["小柚子是一个综合型的免费影视APP软件，支持Android客户端。内容覆盖的比较全面，无论是国内、国外的热门电视剧、电影、综艺、动漫、短剧都有提供。", "作为日常追剧使用的话，小柚子APP可以完全满足需求。更新速度较快，而且基本的功能都有，如缓存影片、弹幕视频等。"], "p": [], "c": []}, "牛番": {"h": ["牛番是一个专注日本动漫资源的追番软件，支持Android、Windows、iOS三端，安卓和Windows安装就可以使用，而iOS提供的是未签名版本，需要自签名才可使用（请参考自签教程）。部分番剧还提供了4K资源，不过覆盖的影片较少。", "功能方面做的相对完善，比如有热榜、追番表、分类筛选等基础页面，而播放页面可以支持投屏、缓存、弹幕、追番标记等功能，不过需要注意，缓存有数量限制且没有完全免费，弹幕的数量还不够多，只能说有这些功能可用。与同类软件相比的话，亮点和优势略为不足。", "现在来看，牛番算是一个暂时免费的追番APP，毕竟现在有部分功能需获取积分才能操作，不排除未来付费的可能。如果介意这点的话，可以再试试阿硬推荐的其他追番软件。"], "p": ["支持安卓、Windows、iOS（三端）", "软件界面暂无广告"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "HGTV": {"h": ["HGTV是一个红果短剧的第三方APP客户端，Github开源项目，同时适配手机、平板、TV三端（首次打开可直接设置适配的设备），内容与红果官方一致，且没有官方，也能够支持官方的弹幕视频数据的显示。", "除此之外，不登录也能浏览播放，如果登录的话可同步云端收藏、历史与预约，同一局域网还可互联控制、投屏和迁移完整本机数据。短剧库支持分区剧架、榜单、分类等方式进行筛选，与官方基本一致。", "整体来说，作为红果短剧的延伸版本，数据一致且没有广告，能够适配更多的场景端，喜欢短剧的的可以试试看。"], "p": ["Github开源项目，免费、无广告，免登录观看", "适配手机、平板、TV三端", "与官方数据一致，支持官方弹幕数据，登录后可同步云端数据", "界面暂时无广告"], "c": ["暂无明显不足"]}, "松子影视": {"h": ["松子影视是一个支持安卓、苹果iOS的影视APP客户端，更新速度较快，而且无论是电影、电视剧、综艺、动漫还是短剧，基本都有提供相应的影片内容。APP整体的清爽度也不错，没过多的广告，不过影片缓存功能需要观看广告才能解锁。"], "p": ["更新速度较快", "APP界面广告较少"], "c": ["部分功能需要观看广告解锁"]}, "剧迷TV": {"h": ["剧迷TV是一款新上线的TV端追剧APP，刚发布上线V1.0的版本，也是截止到目前阿硬推荐的唯一一款只做电视TV版本的追剧APP。", "相较于其他的TV客户端，剧迷TV的首页可谓非常简洁，只有热播剧的头图推荐，但是也可以满足大部分用户的追剧需求。其他的内容需要通过分类页、搜索等方式去查看，目前可支持电影、电视剧、综艺、动漫、少儿、同步课堂（这个分类的内容有点东西）的内容。", "目前剧迷TV提供了多条的播放线路，画质都算比较好，最高可支持4K分辨率的画质选择，在电视上看4K还是很爽的。不过阿硬看了下4K专区的影片，以电影为主，且都是一些较早期的影片，对于近期热播的影视剧没有提供4K版本的更新。", "整体而言，暂时无广告（随时可能会有广告）、专注TV端、最高可支持4K分辨率，非常值得推荐！"], "p": ["画质高清且提供多条播放线路，最高可支持4K画质", "APP页面暂时无广告"], "c": ["暂无明显不足"]}, "LX FM": {"h": ["LX FM（星流电台）是一款由泷芯码匠打造的广播电台应用，能够直接收听全国各省市的电台频道，阿硬试了下，覆盖的很全面。除了国内的电台外，香港地区以及海外频道也能收听，并且都可以达到秒播的效果。目前LX FM可以支持安卓端、Windows、车机三端，是目前电台软件里面为数不多支持电脑端的软件。", "电台软件最大的痛点就是广告多、不支持车机，而LX FM的开发初衷则是为了解决这些问题。频道多、秒播秒切、界面优雅、支持平板/车载模式，怎么用都比较舒适。", "之前阿硬还推荐过另外一款 小旋风收音机 和LX FM是比较相似，界面好看、免费、无广告、支持车机，如果喜欢听广播的话，这两款都是不错的选择。"], "p": ["支持国内各省市、香港地区、海外等近100个频道", "支持安卓、Windows、车机端", "界面暂时无广告"], "c": ["暂无明显不足"]}, "酷漫星": {"h": ["酷漫星是一款提供在线阅读漫画的APP，目前支持安卓手机系统。内容覆盖全面，包括日本漫画、中国漫画、韩国漫画、欧美漫画等，而且整体的更新速度很快、图片加载速度快。不过仅支持在线观看，还没有提供下载漫画的功能。", "相较于其他的漫画APP，酷漫星算是界面非常简洁的一款，没有任何多余的元素，而且阿硬暂时也没发现广告，整体的阅读体验很不错，推荐～"], "p": ["漫画库较全，更新速度快", "图片资源加载快", "APP界面暂无广告"], "c": ["暂无明显不足"]}, "Lanerc": {"h": ["Lanerc是一个专注日本动漫资源为主的追番APP，支持Android、iOS客户端（iOS为ipa文件，需要自己签名）。动漫库的日本动漫资源相对比较丰富，而且更新速度也不错。", "目前APP内提供了多条播放线路，其中「of-09高画」的播放加载速度最快，画质也比较高清，其他的线路可以根据自己的情况选择，一般有超高画、高画、中高画、中画的提示，不过一般在加载正常的情况下选择默认的线路即可。", "播放页面也提供了「弹幕视频」的功能，且弹幕数量还挺多，追番体验立刻上了一个台阶～不过可惜的是目前不支持缓存。"], "p": [], "c": []}, "一隅听音": {"h": ["一隅听音是一款安卓端的音乐播放器，主打的是本地音乐播放功能，不过也支持 洛雪音乐 的音源/插件导入，跟之前阿硬推荐过的 Ceru Music 很像，不过Ceru Music主打PC播放器，虽然洛雪支持安卓端，但并不支持下载功能，所以一隅听音刚好可以形成互补。", "功能方面，除了歌曲试听外，一隅听音支持歌曲的直链下载、歌单导入、批量下载等功能，确实可以和洛雪互补使用。不过存在一点bug，每次歌曲播放/下载都需要进行解析，速度较慢，不够流畅。", "整体来说，作为一款可以使用洛雪音源的播放器，确实有亮点，如下载、批量下载、歌单导入等，都不比洛雪差。但问题在于解析速度还不够，有点试验品的感觉，短期作为歌曲下载器没问题，但听歌的话还不建议作为主力软件。"], "p": ["聚合全网多个内容源，并支持内容缓存", "支持歌曲下载、歌单导入、批量下载等功能", "界面暂无广告"], "c": ["每次播放/下载都会解析歌曲，不够流畅"]}, "musicDownload": {"h": ["musicDownload（音乐下载器-宇宙超级无敌版）是一个主打歌曲下载的Windows客户端，整个软件打开后就一个界面，但功能很强大， 能够支持国内外近20个平台的曲库，如某Q、某云、某狗、某我、某咪、某苹、Spotify等。", "除了支持普通的歌曲一键下载外，还能够支持批量歌曲下载、歌单解析下载、歌词打包下载等。软件虽小，功能却异常强大👍！", "不过目前不支持音质的选择，一般都是无损音质为主，如果想要MP3标准音质的话，需要多选几个平台进行下挑选。", "整体来说，是目前少有的支持PC端的歌曲下载软件，而且软件也很小巧，使用起来非常顺手。"], "p": ["支持十余家音乐平台的曲库", "支持歌曲批量下载", "支持歌单解析下载功能", "下载歌曲会同时下载LRC歌词"], "c": ["暂无明显不足"]}, "追剧喵": {"h": ["追剧喵是一个影视剧APP，目前支持Android、iOS双端客户端。优势在于更新速度比较快，且线路不错。但是缺点是广告有点过多，影响日常的观看。和阿硬之前推荐过的 小柠檬 相比，两者的界面、功能、影库基本都一样，但是小柠檬的广告明显少很多，而且iOS端更新的频率也更高一些。相比之下，追剧喵适合做个备选方案。"], "p": ["更新速度快"], "c": ["广告较多，且关闭按钮隐蔽"]}, "有漫": {"h": ["有漫是一个专注二次元内容平台，提供全网的漫画、漫剧资源，其中让阿硬最惊喜的就是漫剧资源，在阿硬以往推荐的软件中都没有提供这类提供，之前也有不少用户在找这类资源都没有合适的软件推荐，有漫的出现算是弥补了这块的内容。", "漫画的资源很丰富，而且也支持缓存模式，离线阅读也没压力。漫剧的话默认是短剧的竖屏模式，选集起来比较方便，如果想横屏的话直接在右上角选择横屏模式即可全屏。不过漫剧不支持缓存，只能在线观看。", "需要特别注意下，阿硬在使用的过程中发现有点bug，第一次使用软件播放漫剧都没问题，但在某种情况会出现所有的漫剧无法播放的情况，碰到这类情况直接从后台清掉软件再次进入就可以恢复正常。"], "p": ["同时支持漫画与漫剧的二次元平台", "支持横屏、竖屏观看模式，可根据视频自由切换"], "c": ["暂无明显不足"]}, "Z-Library": {"h": ["Z-Library（简称Z-Lib）是全球最大的免费在线图书馆，分享各种电子书的下载。无论是各类电子书，还是期刊文章都可以在上面免费的获取，绝对称得上是「海量」书籍和文献。", "不过因为某些原因导致访问不稳定，地址经常失效，所以阿硬对Z-Library的最新地址做了汇总、更新维护，有需要的童鞋可直接访问（科学上网的童鞋可以直接忽略）。以下整理了四种访问Z-Library的方式，可以选择任意一种方式进行访问。"], "p": [], "c": []}, "宝书阁": {"h": ["宝书阁是一款免费小说阅读的安卓端APP，与 笔趣阁 的模式比较相似，都是内置了多个内容源，可以更好、更好、更全面的阅读全网的小说资源，只是在UI界面上的差异比较大（阿硬觉得笔趣阁的界面更干净一点）。", "阅读功能方面，该与的功能都具备，如听书模式、小说缓存、护眼模式、个性化阅读设置等等都可以支持，对于笔趣阁不支持的边距调整等功能也能够支持。", "小说方面最强的软件 开源阅读 也是很多人的首选，相比之下，开源阅读的功能更强，只是需要单独设置书源，对于普通用户来说有些麻烦，所以笔趣阁、宝书阁这类安装即用的模式更便捷一些。", "整体来说，如果不喜欢折腾软件，那么宝书阁就非常合适，内容丰富、功能齐全，看小说是不错的选择。"], "p": ["聚合全网多个内容源，并支持内容缓存", "功能强大：听书模式、护眼模式、个性化阅读设置"], "c": ["暂无明显不足"]}, "雨鹿阅读": {"h": ["雨鹿阅读是一个在线阅读APP，以安卓端为主。内容方面，同时提供全网的小说、漫画资源资源，并且无论小说库还是漫画库，均聚合多条内容源，在丰富内容库的同时，又能够最大程度的保障内容更新速度。阿硬测试了下小说和漫画的一些作品词，确实匹配度和更新频率都不错。", "阅读体验方面，小说可以支持缓存、听书、夜间模式等功能，也能够支持字号、字体、背景、翻页效果、翻页按键等设置；漫画支持夜间模式、翻页模式、翻页按键、自动滑动等功能，加载速度也较为流畅（未在高峰期测试）。基本的功能都有，而且暂时也没有广告干扰。", "如果需要的资源没有，还可以通过「求书」功能提交自己的需求。不过这个功能阿硬没有做测试，但是有一个类似的入口还是能够帮助到部分的用户。", "整体来说，提供了小说、漫画的一站式阅读服务，并且内容多、更新快、功能全、无广告，非常值得喜欢阅读小说、漫画的童鞋关注起来。"], "p": ["支持小说、漫画双内容", "聚合多个内容源、内容全、更新快", "可支持小说内容缓存", "界面简约无广告"], "c": ["暂无明显不足"]}, "小旋风收音机": {"h": ["小旋风收音机是一个小而美的手机收音机，提供了上千个优质电台，包括但不限于中央台、各个网络台、地方电台，可覆盖电台、音乐、新闻、故事、相声、戏曲等内容，真正的做到小而美的产品理念。", "小旋风的APP界面非常简约、轻量、易操作，收听体验更加纯粹。阿硬试了下，收听线路基本可以做到秒切秒播，跟正常收听电台体验一致，并且提供了3条线路选择，可设置为自动切换线路。", "目前小旋风收音机已支持Android、iOS的APP客户端（已适配车机系统），其中Android客户端是免费的，而iOS的部分功能需付费（价格很便宜），如果觉得不错，建议iOS用户可以付费支持下开发者，让优秀的产品可以持续运营下去！", "如果你喜欢听电台、曲艺的内容，或者是车主，那么这款APP非常适合你，硬核推荐给你！"], "p": ["支持Android、iOS双端", "适配Android的车机系统，iOS也可通过Carplay连接", "内容丰富，各个电台、音乐、新闻、相声曲艺等内容", "界面暂时无广告"], "c": ["暂无明显不足"]}, "4K影视": {"h": ["4K影视是一个主打高清追剧的安卓端软件，虽然名字是4K，但实际上4K画质的影片只能覆盖部分影片，但对于大部分影片都有多条高清、无广的播放线路。内容方面，覆盖电影、电视剧、综艺、动漫、短剧、少儿等类别，更新速度快，而且首页的热播剧推荐也很及时。", "除了追剧的内容外，还提供了电视直播的模块，目前支持央视、卫视、地方台等近300家，阿硬测试了下，换台速度很流畅，好评！", "在观影体验方面，大部分影片都有多条高清、无广的播放线路，不过4K画质不是默认的，需要手动操作，尽量选择靠前的线路。目前能够支持影片的缓存，4K画质的缓存速度也非常快。对于很多用户常用的弹幕功能也支持，但是没有什么弹幕数据。", "整体来说，最高支持4K、可缓存、热播剧推荐及时、可看电视直播，虽然有部分广告，但不太影响整体的观影体验，值得安装体验。"], "p": ["多条高清、无广的播放线路，最高可支持4K画质", "支持影片缓存功能", "支持央视、卫视、地方台等近300家电视台的直播，换台速度流畅"], "c": ["有部分弹窗广告"]}, "蛋播星球": {"h": ["蛋播星球是一个老牌的追剧软件，多端支持方面比较强，目前可支持安卓、iOS、Windows、macOS、TV等多端，其中iOS提供了iPA安装包和TestFlight模式，这两种模式并不适合小白新手。", "功能方面做的比较好，能够支持横屏模式、竖屏模式，横屏模式适合看常规影片，而竖屏模式则非常适合短剧。除此之外，也支持缓存模式、投屏和弹幕观看功能，特别注意，弹幕只是对接了接口，不能发送，只能观看。", "内容方面比较丰富，而且除了常见的电影、电视剧、综艺、动漫、短剧等内容外，还能够支持电视台直播，央视、卫视、地方台都能看，换台功能也做了设计，切换比较方便，并且也能够支持横屏，这个属于很少见的设计，细节拉满。", "不过也有点不足的地方，大部分的影片都是非高清、有广的线路，只有部分线路是无广的高清线路。在搜索结果中选择影片的时候，优先选择只包含2个源的影片，里面的「不语」和「蛋蛋」线路更优质一些。"], "p": ["支持横屏模式、竖屏模式（短剧观看效果更佳）", "支持投屏功能，部分影片可观看弹幕（不支持发送）", "支持央视、卫视、地方台的直播观看，可投屏"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "栗子漫画": {"h": ["最近收到硬友的反馈，几款不错的漫画软件都出现了加载失败、无数据的情况，所以阿硬赶紧整理了一波，今天推荐的是 —— 栗子漫画。", "栗子漫画是一款漫画内容丰富的阅读软件，更新速度快，资源覆盖广，无论是国漫、日漫、韩漫还是美漫基本都有提供相应的资源。目前栗子漫画还是一款新发布的漫画软件，稳定性、持久性、更新速度可能还需要观察一段。", "但整体来说，目前的栗子漫画的漫画资源齐全、更新速度也不赖，目前比较大的缺失就是不支持缓存功能，但不影响日常在线阅读，推荐给你。"], "p": ["漫画资源齐全，覆盖国漫、韩漫、日漫、美漫等主流内容", "界面简约、无广告"], "c": ["iOS需自签名后才可安装（请参考自签教程）"]}, "挽离漫画": {"h": ["挽离漫画是一个界面简约但内容丰富的漫画阅读软件，涵盖了中国、日本、韩国、欧美地区的漫画资源。阿硬搜索试了下，发现挽离漫画的资源还是以聚合模式为主，即索引了包子、动漫堂等多个网站的资源，所以更新速度会较快，缺点就是每次打开漫画界面需要一点时间解析。", "挽离漫画的整个APP界面相对都比较简约，功能也极简，没有多余的元素，从点击到阅读就简单两三步稿定。不过过于简化也有一些不便，比如不支持漫画缓存的功能。", "整体来说，聚合多站资源、更新快、资源多、操作逻辑简洁，适合做为日常阅读漫画使用。"], "p": ["漫画资源齐全，覆盖国漫、韩漫、日漫、美漫等主流内容", "阅读体验不错，界面简约、无广告"], "c": ["暂无明显不足"]}, "GRUBL 4D壁纸": {"h": ["GRUBL 4D是一款老牌、知名的动态壁纸软件，提供4D Live动态壁纸资源，目前以Android端为主。动态壁纸资源比较丰富，电影、抽象、动漫、超级英雄、体育、汽车、风景等类别，而且支持颜色、分类等多种方式筛选。", "除了提供壁纸资源外，你也可以把本地的视频设置为动态壁纸，无论是在线还是本地视频，均支持对锁屏、桌面的壁纸设置。", "虽然界面可以显示中文，但翻译的不是太好，有的时候需要去理解下它的翻译结果，很明显的机翻。这就导致了另外一个问题，中文无法直接搜索，需要用英文才能找到匹配的结果。", "但整体来说，对于习惯动态壁纸的童鞋来说，预览、设置会比网页版方便很多。不过动态壁纸对电量有一定影响，这点阿硬没有做具体测试，安装的童鞋可以留意下耗电情况。"], "p": ["支持锁屏、桌面的动态壁纸预览和设置", "可支持设置本地视频为动态壁纸"], "c": ["界面的中文翻译效果略差，不支持中文搜索"]}, "次元城动画": {"h": ["次元城动画是一个专注日本动漫资源的追番软件，在多端支持方面做的比较好，支持Android、iOS（ipa安装包）以及网页端（网页端广告多，不推荐）。除了网页端之外，其他端都可以支持弹幕功能，目前可支持次元城弹幕和外部弹幕，其中外部弹幕的资源对于大部分日漫来说都比较多，推荐开启。", "整体来说，播放速度快、日漫资源齐全、多端支持较全面、弹幕多，缺点在于只有一条线路可选，如遇番剧失效就无法观看。"], "p": ["多端全面支持：Android、ios、网页端（iOS需签名）", "弹幕数量较多，除APP本身弹幕库之外，还可支持第三方弹幕库（不稳定）"], "c": ["页面有部分广告", "iOS需自签名后才可安装（请参考自签教程）"]}, "YesPlayMusic": {"h": ["又双叒叕一款网易云的第三方音乐客户端来啦！之前阿硬已经推荐过多款网易云的第三方播放，如以网页版为主的 mmpPlayer、音乐序章，或以PC客户端为主的 sPlayer，又或者同时有网页、PC客户端的 Alger Music等等，颇有百花齐放的壮丽景观。", "今天带来的这款YesPlayMusic，则以PC客户端为主，同时支持 Windows、macOS、Linux 三端，由 qier222 和 hawtim 两位大佬共同维护开发，界面非常的简洁、清爽。", "做为一个开源项目，与其他的几款第三方播放器一样，均免费、开源、无广告，同样支持网易云的歌单搜索、账号登陆、歌曲推荐、MV播放等功能，并且还支持每日自动签到。不过，YesPlayMusic同样舍弃了社交以及下载等功能，如果需要下载歌曲，可以试试 云音乐解析 或 无损音乐下载。"], "p": ["Github开源项目、免费、无广告", "Windows、macOS、Linux三端", "支持账号、歌单推荐/同步、自动签到等功能"], "c": ["缺少社交评论、下载功能"]}, "VIP视频解析接口": {"h": ["有的时候是不是经常碰到某些想要观看的视频，但是需要VIP会员才观看？阿硬在这里整理了一些大神们的免费VIP视频解析接口，基本可以解开全网的各种VIP视频资源，免费、无广告、高清、极速播放！", "阿硬特别提醒，以下接口仅供测试与学习交流使用，并且不是100%成功，如果失败请更换其他接口即可。", "假如你复制的是777解析，你要播放的地址是a站，那么完整的路径如下即为正确"], "p": [], "c": []}, "金音KTV": {"h": ["金音KTV是一款适用于家庭KTV的TV端软件，可支持歌名、歌星名等方式搜索和点播歌曲，点播的歌曲会先下载到本地，之后可以通过本地目录直接选歌。如果你有其他K歌的文件，也可以直接通过U盘进行加载，非常方便。", "目前也可以通过语音助手直接进行点歌，可以支持点歌、切割、音量控制等，很方便。虽然缺少微信点歌，但是在家K歌，语音助手已经可以很好的满足需求。", "K歌软件目前很少，而且实效的也快，这款软件的话经过阿硬几天的测试，稳定性还可以。目前所有的K歌软件都放在一个目录，方便各位童鞋统一下载、安装，最大程度的有软件可用。"], "p": ["支持语音助手点歌（小爱同学）", "软件界面暂无广告"], "c": ["暂无明显不足"]}, "Reader": {"h": ["Reader是一款的开源、免费、无广告、功能强大的网文小说阅读神器，同时可支持Windows、Macos、Docker（web）部署等。功能十分强大，自带6000+书源且书源会自动更新，无需自己添加书源。支持PDF、TXT、EPUB、UMD等格书籍导入式、Kindle阅读等，绝对的书源/书仓管理器。", "在阅读体验上也做的相当不错，与微信读书的阅读界面比较相似，而且支持自定义功能，如主题、字体、简繁、粗细、颜色、行高、间距、配色方案、缓存、听书模式等设置，无论是网页端还是PC客户端的体验都一致。", "如果自带的书源无法满足你的需求，也可以添加、导入自己的书源，支持自定义书源。除了书源外，还支持影视、音乐、漫画等源的导入。", "阿硬之前推荐过另外一款 开源阅读 的阅读利器，与其相比，Reader在内容、功能、体验上也都可谓是奇虎相当。阿硬只做了简单的评价，更多功能体验推荐各位童鞋速度使用～"], "p": ["开源、免费、无广告", "内置6000+数据源，可自动更新，支持自定义书源", "阅读功能强大，支持各类阅读自定义"], "c": ["服务器不稳定"]}, "Nivii动漫": {"h": ["Nivii动漫是一款聚合多源模式的追番软件，番剧库资源丰富，涵盖中国、日本等地区的动漫作品，如果你需要看欧美等地区的番剧，直接搜索一般也可以找到相应的资源，只是没有设立特定的栏目页面。", "界面与功能方面，如人气榜单、番剧排期表等页面以及观看番剧时的缓存、投屏、弹幕、字幕设定等功能都一应俱全，并且这些功能在细节设置上也考虑的比较细致。软件内置的有8条高清播放线路，最高可支持4K画质，并且有丰富的弹幕资源。", "除了在线追番外，软件还内置了一个小型的社区，可以在里面进行交流、反馈、讨论番剧等，很方便。", "整体来说，番剧库资源丰富、高清线路多、弹幕资源丰富、番剧可缓存、播放个性化设置，是一款非常优秀的追番软件，墙裂推荐～"], "p": ["可选线路充足，内置8条播放线路", "支持缓存、弹幕视频等功能，且弹幕数量多", "界面暂无广告"], "c": ["暂无明显不足"]}, "听中国听书": {"h": ["听中国听书是一个由275听书网发布的听书APP，提供全网的各种有声小说资源。与之前阿硬推荐过的 昊昊听书 和 wodetingshu 不太一样，听中国听书的功能、界面更简约，无需各种自定义即可实现安装即使用，虽然内容不及昊昊听书、我的听书，但是方便且内容可满足大部分用户的需求。", "除了可使用听中国听书APP外，也可以直接访问275听书网通过浏览器在线听书，内容一致，而且广告较少，每天都有新的资源、章节在入库和更新。", "如果你有什么想听的有声小说资源搜索不到，也可以通过网页版、安卓APP端的「求书」模块进行提交。"], "p": ["支持Android、网页双端", "资源更新速度快"], "c": ["不支持下载", "新版上线后广告很多"]}, "EchoMusic": {"h": ["EchoMusic是一款 酷狗概念版 的第三方PC音乐客户端，可支持Windows、macOS、Linux等几个主流桌面系统，并且也在Github开源（如果你懂技术的话修改更方便），更新频率非常高。软件可支持Hi-Res、SQ(flac)、HQ(320)、标准(128)等音质的选择，以及钢琴、人声伴奏、骨笛、尤克里里、唢呐、DJ、蝰蛇母带、蝰蛇全景声、蝰蛇超清等音效。", "之前阿硬推荐过另外一款酷狗音乐的第三方客户端MoeKoe Music，不过不支持概念版的用户，而这次EchoMusic的出现刚好弥补了概念版用户无法在PC使用的问题。"], "p": ["支持Hi-res音质以及各种音效", "每次启动自动领取VIP（设置 – 实验性功能）", "软件界面暂无广告"], "c": ["暂不支持歌曲下载"]}, "网易云无损解析": {"h": ["经常听歌的童鞋对网易云音乐肯定不会陌生，但是没有VIP就没办法下载无损格式的歌曲。之前阿硬推荐过Alger Music 也仅能在线播放网易云音乐的歌曲但无法下载。", "所以，这里阿硬找了两款大佬开发的网易云音乐VIP歌曲解析程序，均可直接解析标准音质、极高音质、无损音质、Hi-Res无损、高清环绕音、沉浸环绕音、超清母带等多种音质格式，非常牛叉～可以和Alger Music结合使用，不过仅供测试使用。", "访问A站 访问B站"], "p": [], "c": []}, "Ceru Music": {"h": ["Ceru Music（澜音）是一个跨平台的桌面音乐播放器软件，支持Windows、macOS、Linux三大桌面系统（不支持手机端）。Ceru Music的开发者借鉴了 洛雪音乐 的思路，软件本身仅是一个音乐播放器，不提供内容，可以通过添加音源、插件的方式来获取音乐数据。", "在音源接口方面，Ceru Music目前可提供导入澜音音源、洛雪音源，不过目前澜音音源受限暂时未开放，等待后续插件开发者更新，可先导入洛雪音乐的音源，毕竟洛雪音乐的音源已经非常成熟和丰富。", "与洛雪音乐相比，两者功能非常相似，都可以支持歌曲下载、歌曲试听、歌单导入、歌单推荐、多音源支持等，但在UI界面方面，Ceru Music的特色很明显，配色、布局都很舒服，操作逻辑也更容易理解。如果是个颜控的话，那么Ceru Music非常适合你。如果你是洛雪音乐的用户，那么Ceru Music也推荐给你体验下。", "不过阿硬测试使用下来，Ceru Music还是有些bug，比如音乐下载的时候，虽然支持选择母带、Hi-res等音质，但实际无法下载，最高只能下载普通无损音质的歌曲。"], "p": [], "c": []}, "AFAN": {"h": ["AFAN是一款跨平台的追番软件，可自定义内容源，集成切片、网页嗅探等多种自定义播放源，目前内置已支持20+个内容源。跨平台的支持方面，也是目前阿硬见过最全面的一个，Windows、macOS、Linux、Android、iOS、TV、鸿蒙系统都能支持，而其他软件最全面的也无法支持鸿蒙系统，确实在这块的开发能力很强。", "界面整体是很简约的，没有过多的页面和功能，但基本功能也很全面，比如追番提醒、缓存、投屏、弹幕等功能都可以支持，简约、易用、强大。", "支持多内容源的追番软件很多，比如 AniCh动漫弹幕网、Animeko、Kazumi、Animius 等等，他们的播放逻辑都是仅显示当前可用的播放源，能够自动匹配资源，所以播放时正常换源就可以。而AFUN在这块的逻辑不合理，不能自动匹配可播放的源，需要手动去尝试哪些源可以播放，这就导致了有大量的时间花在换源方面，这方面有较大的优化空间。", "如果你添加源的话，阿硬优先推荐 嗅探源，尽量不要选择切片源。尽管嗅探的质量更好，但比切片的话有个bug，就是嗅探时间长、加载速度慢，而切片源一般是接口的原因，所以可以直接获取内容并播放。", "整体来说，AFUN是一款优缺点非常明显的软件，优点在于多端支持非常强，缺点是播放逻辑过于消耗时间。如果你是安卓、电脑端用户，阿硬还是建议你用其他软件或网站，等待AFUN后续的优化或修复版本；如果你是TV端、鸿蒙用户，那么可以试试AFUN。"], "p": ["Github开源，Windows、macOS、Linux、Android、iOS、TV、鸿蒙等多平台支持", "支持自定义内容源（默认内置20+源，需手动启用，优先推荐嗅探源）", "界面暂无广告"], "c": ["iOS需自签名后才可安装（请参考自签教程）", "内容源播放逻辑不合理，导致可用内容源需要手动并反复尝试"]}, "随身FM": {"h": ["随身FM是一款非常简约的FM产品，目前仅提供安卓端。整个产品仅通过两三个页面就完成了从播放到收听、收藏的全部功能，看到什么想听的点击后直接就播放，没有电台详情和播放详情页等，是一款把极简刻入骨子的产品。", "想要收听什么电台，直接搜索或点击右上角就可以进行筛选，阿硬目测电台数量还是比较丰富，测试的几个电台都能够搜索到。不过目前随身FM仅提供安卓端，如果需要iOS、车机或网页端的话，也可以看看阿硬推荐过的其他FM软件。", "整体来说，随身FM可以满足日常的电台收听需求，简约无广告，但比较可惜的不支持iOS、车机系统。有兴趣的安卓用户可以关注下。"], "p": ["极简的产品界面，易上手", "电台数量较为丰富", "界面暂时无广告"], "c": ["暂无明显不足"]}, "轻漫岛": {"h": ["轻漫岛是一款内容全面的漫画软件，暂时以安卓端为主。软件提供了中国、日本、韩国、美国等地区的漫画作品，更新速度很及时，漫画资源加速速度也很流畅。", "不过目前仅能够通过客户端在线阅读漫画，暂时没有提供缓存功能。软件整体的功能也较为简洁，没有繁杂的设置。", "整体来说，功能上缺少了缓存功能，但内容多、更新速度快、加载流畅，在同类软件中也是比较优秀的存在，是一个不错的选择。"], "p": ["内容全，中国、日本、韩国、美国等地区的漫画资源都可阅读", "更新速度快"], "c": ["暂无明显不足"]}, "咕噜咕噜": {"h": ["咕噜咕噜4K是一个功能强大、影片资源丰富的追剧软件，目前以安卓端、Windows端为主。功能方面，支持横屏观看模式、竖屏播放模式两种，对于常规长影片和短剧都可以做到较好的适配和观看效果。", "内容方面，目前涵盖电影、电视剧、短剧、综艺、动漫等类别，影片资源丰富，而且更新速度也快。除此之外，还支持电视台直播功能，包括央视、卫视、地方台等400个电视台，阿硬测试了下，换台的速度不错，比较流畅。", "如果你喜欢观看时飘过一串串弹幕，那么咕噜咕噜4K的弹幕资源同样也非常丰富。同时还有多条4K、无广的高清线路，对画质有要求的童鞋必须关注起来～", "整体来说，咕噜咕噜4K算是目前同类产品中各方面都比较优质的追剧APP，功能多、产品强、画质好。"], "p": ["Android、Windows双端版本", "多条4K画质、无广的播放线路，可支持影片缓存功能", "支持短剧观看模式", "支持弹幕视频，且弹幕数量丰富", "支持400个电视台直播，以央视、卫视、地方为为主"], "c": ["暂无明显不足"]}, "书荒阅读": {"h": ["书荒阅读是一款支持安卓、Windows、网页三端的小说阅读软件，不过网页端的内容与APP端有差异，重点推荐APP端。不过软件端不自带内容源，需要通过自添加源的方式来实现内容聚合，目前支持书源导入、订阅、WebDAV的方式导入流程。", "书源可以支持本地书源导入以及开源阅读的书源导入，这基本就能覆盖到海量的小说资源。导入方式也比较简单，可以根据当前页面下面的导入流程进行操作。", "软件的功能比较齐全，如书签、缓存、阅读、字体、有声阅读、翻页方式等都能够够支持，而且软件目前没有广告，使用起来的体验还不错。"], "p": ["支持网页、安卓、Windows三端", "支持本地书源、开源阅读书源、WebDAV等内容源添加方式", "界面暂无广告"], "c": ["暂无明显不足"]}, "悦读": {"h": ["悦读是一款免费小说APP，内置10+小说书源，无需登录、无需任何设置、即开即用。APP界面整体都很简约，没有繁琐的操作，常规的阅读设置功能一个都不少，且支持对小说章节的缓存、换源功能。", "虽然仅支持10+书源，但是经过阿硬测试，搜索的结果还是非常干净的，其他内置书源较多的软件在搜索结果上显得更杂乱，关键还是在书源的质量而不是数量上。", "目前提供的悦读版本还是1.0.0的版本，比较新鲜的一款APP，暂时也没有广告，希望后续的迭代可以保持且增加更多高质量的书源。"], "p": ["内置10+书源，无需要任何设置、即开即用", "可支持小说章节缓存", "界面暂时无广告"], "c": ["暂无明显不足"]}, "MyDouyin": {"h": ["MyDouyin是一个Github开源的原生七合一视频桌面端，集视频、短剧、短视频、小说、听书、网络直播，并且适配手机（安卓、iOS）、电脑（Windows、macOS、Linux）、平板、电视多个场景设备，一个客户端稿定所有娱乐内容，确实强大。", "尽管集合了这么多内容模块，但客户端整体依然比较轻量。看视频可以支持人人、懂片帝等平台，也可以导入TVBox的仓库、网盘与直播源。短剧支持红果短剧，免登录直接观看。网络直播可以观看虎牙、斗鱼、B站、抖音等平台。阅读模块可以支持某茄、某雅、某读书等平台。除了在线观看和阅读外，部分资源也可以支持直接观看到本地。", "其实MyDouyin的功能还有更多，具体可以安装后研究体验下，建议把默认页面调整为自己经常使用的模块，避免来回切换。"], "p": ["Github开源项目，完全免费", "海量内容聚合：视频、短剧、短视频、小说、听书、网络直播", "适配手机、平板、电视、PC（Windows、macOS、Linux）多种设备场景", "界面暂无广告"], "c": ["暂无明显不足"]}, "聆阅": {"h": ["聆阅是一款内容丰富的免费听书软件，默认内置了两个内容源，不过这两个内容源只有在搜索的时候可以选择，在首页等页面并没有内容源选择的选项，整体的有声书库算是比较丰富，阿硬搜索了一些热门、新更的有声读物，都可以匹配到资源和最新章节。", "功能方面，除了听书外，还能够支持阅读、缓存、跳过片头尾、倍数、音质等，能够满足听书的日常操作需求。其中「阅读」模块是由Ai生成的，是一个比较有特点的功能。", "之前阿硬推荐的一些听书软件，如小梨听书等经常更新导致无法使用，这款聆阅APP希望能够稳定些。整体来说，内容丰富、功能齐全、更新速度快，是款不错的听书软件。", "不过阿硬特别提醒下，默认的UI动效比较晃眼，无论是首页、搜索等界面都有这种「炫酷」导致「眩晕」的特效，如果不习惯，可以在设置 – 个性化主题 – 全局特效开关 中关闭即可。"], "p": ["两个内容源：内容丰富、更新速度快", "支持有声读物的在线阅读（Ai生成）、缓存等功能"], "c": ["暂无明显不足"]}, "SPlayer": {"h": ["SPlayer是由imsyy大佬开发的网易云音乐第三方播放器，可以免费畅听某云的歌曲。目前SPlayer主要支持Windows、Mac、Liunx三个系统的客户端，在PC端适配的比较全面，而且是一个Github开源项目。", "之前阿硬曾经推过另外一款网易云音乐第三方播放器 Alger Music ，相比之下SPlayer的功能会更全面一些。同样都支持网易云音乐账户登陆、歌单同步、歌单推荐、评论内容等功能，SPlayer还支持播客电台、私人漫游、MV播放、我的云盘、歌曲下载等功能。不过需要注意，部分功能与云音乐的账户等级有关，比如歌曲下载等都与此有关。", "特别说明一下，目前SPlayer的客户端由imsyy开发，而网页版则 IamFurina 进行的二次开发，保留原来客户端的功能，且支持WEB解析能力，支持对Hi-Res、 无损、标准等音质以及付费歌曲下载等功能，对原客户端缺失的功能有一个很好的互补。", "在第三方音乐软件方面，网易云的各种第三方网站、软件、APP都比较多，但是因为种种原因目前可用的比较少。所以，希望这款、这类可以坚持的更长久一些，大家多多支持～"], "p": ["免费畅听某云歌曲", "功能齐全，支持评论查看、歌单等功能", "覆盖网页、Windows、Mac、Linux四端"], "c": ["暂无移动APP"]}, "小鹿快看": {"h": ["小鹿快看是一个安卓、iOS双端追剧软件，内容涵盖电影、电视剧、综艺、动漫、短剧等类别的资源，其中短剧内容包括当下热门的ai漫剧的一些资源。不过除了影片资源外，暂时不支持电视直播、少儿频道等资源。", "不过小鹿快看最大的优势在于有多条高清、无广的播放线路，并且最高可支持4K画质。能够支持弹幕视频、影片缓存等功能，弹幕的数量也比较丰富。", "整体来说，4K画质、多条高清线路、弹幕数量丰富，都能比较好的满足日常的追剧所需，如果后续能够添加电视直播等模块，就能够实现一站式的视频服务。"], "p": ["多条高清、无广的播放线路，最高支持4K画质", "弹幕资源较为丰富"], "c": ["暂无明显不足"]}, "轻小说文库": {"h": ["轻小说文库是一个基于wenku8的第三方安卓客户端，最早发布于2014年，经过十余年的迭代，目前已经通过Vibe Coding的方式升级为2.0版本，界面更优雅，功能更易用。项目已在github开源，有兴趣的同学看可以直接查询。", "阅读功能具备日常小说软件的所有功能，比如排版设定、翻页模式、夜间模式切换、朗读模式等等，并且朗读模式可以支持自定义朗读引擎，同时能够支持普通话和粤语的朗读，非常强大。如果你的网络不好，也可以提前通过缓存功能将需要的内容和章节提前缓存到本地。", "除此之外，软件还支持墨水屏高对比（文石、汉王、掌阅、墨案等设备）、3D书脊列表等个性化的设置。总之，细节上的很多功能你可以逐步的去摸索和设置。"], "p": ["Github开源公益项目，完全免费", "支持离线缓存功能", "支持自定义语音朗读引擎，并可选普通话、粤语等", "界面暂无广告"], "c": ["暂无明显不足"]}, "洛雪音乐": {"h": ["洛雪音乐是一个老牌的免费、开源的音乐软件，同时支持Windows、MacOS、Linux、Android四端，相当强悍！与之前阿硬推荐过的另外一款开源软件 MusicFree 类似，洛雪音乐可以支持通过配置音源的方式实现听歌自由。", "目前洛雪音乐的音源数量是较多且维护较快，可以支持Hi-res、无损、标准等多种音质的播放和下载，下载可直链下载，无需通过第三方网盘，非常方便。", "不过PC端暂时只能使用各大平台推荐的歌单，无法导入自己的歌单。但是Android端是可以支持歌单导入，PC只能等后续开发者迭代该功能。如果是iOS用户，目前只有iPA文件，需自签名后安装（请参考自签教程）。"], "p": [], "c": []}, "Olib": {"h": ["如果经常使用zlib的同学对Olib应该不陌生，之前阿硬曾经收录并推荐过，不过后来因为各种原因导致软件停更。但最近作者重新用Ai技术重构了该软件，不过暂时不支持pc端。", "Olib是一款开源、免费、无广告的Z-library第三方客户端，目前以Android端为主。软件操作简单，无需梯子即可下载、阅读Z-library的电子书资源。为了保证访问的连通率，还提供了多条线路可选，可在登录界面点击右上角查看线路列表和状态。", "作为第三方客户端，资源就不用说了，非常丰富。可支持书名、ISBN搜索，并且可以按照格式、语言、匹配度等条件进行精准的筛选。", "整体来说，开源、免费、无广、书库丰富、多格式支持、直链下载，如果你的Z-library经常无法访问或下载速度慢，不妨使用Olib，硬核推荐！", "如果没有Z-library账号，请在Z-Library 使用 方法三（镜像网站）的最新网址注册账号，然后用该账号登录即可。"], "p": ["海量书库资源，采用Z-library数据源，开源、免费", "直链下载，不限速、不限量供应", "界面无广告"], "c": ["暂无明显不足"]}, "漫匣": {"h": ["漫匣是一个聚合多个内容源的漫画阅读软件，以安卓端为主。目前已支持包子、G站、青漫、漫蛙四个内容源，这几个都是内容非常丰富的网站/APP。这类聚合模式的软件，通常都属于更新快、内容全。", "除了在线阅读外，漫匣也可以支持缓存功能，在网络较慢或无网的状态下离线阅读也很不错。", "整体来说，如果是经常阅读各类漫画，那么漫匣这种聚合模式的软件就非常适合，量大管饱～"], "p": ["支持多内容源：包子、G站、青漫、漫蛙等", "支持漫画缓存模式，可离线阅读"], "c": ["暂无明显不足"]}, "星空漫剧": {"h": ["星空漫剧是一个主打漫剧资源的安卓客户端，漫剧的类型非常丰富，漫剧、AI剧、真人短剧都可以找到，并且还提供了海外的繁体中文、英文字幕等版本供选择。", "之前阿硬推荐的短剧模式（竖屏模式）软件，虽然也能够看短剧和漫剧，但不如这类专业的短剧软件的内容丰富、模式适度配高。", "除了短剧/漫剧资源外，星空漫剧也提供了漫画阅读的功能，能够轻松找到各类的漫画资源。不过无论是漫画还是漫剧，目前都只能正常观看，如果需要缓存的话，则需要开通VIP才可以。", "整体来说，是目前为数不多的做短剧/漫剧的软件，虽然仅支持安卓端，但也是一个不错的开端，喜欢漫剧的童鞋不要错过这款星空漫剧。"], "p": ["专属短剧模式（竖屏模式），漫剧、Ai剧、真人短剧畅看", "全网漫画资源在线阅读"], "c": ["暂无明显不足"]}, "追剧达人": {"h": ["追剧达人是一个可观看全网影视剧的APP，目前已支持Android、iOS双客户端。内容覆盖比较全面，除了常规的电影、电视剧、动漫、综艺、纪录片、短剧外，还特意开设了少儿、奈飞的频道，对于某些用户来说非常便利，好评！", "追剧达人存在少量的广告，但是不影响正常观看。另外，弹幕视频、投屏、缓存等功能也都无限制开放使用。唯一比较遗憾的是首页热播剧数据太老，如果要观看还需要靠自己手动搜索。总的来讲是一个综合体验非常不错的追剧APP。"], "p": ["有少儿、奈飞的专属发布频道", "广告较少"], "c": ["首页热播剧数据较老"]}, "Alger Music": {"h": ["Alger Music Player是一款高颜值的跨平台第三方网易云音乐播放器（已支持洛雪音乐音源接口），目前支持Windows、macOS、Linux三端，暂不支持移动APP客户端。PC客户端目前支持Windows、MacOS客户端，体验与网页版完全一致。", "如果你是网易云音乐的轻度用户或者普通的听歌者，那么不妨试试这款播放器。Alger Music的优势在于高颜值，免费试听、界面清爽、UI漂亮、操作流畅，并且支持网易云音乐账户登陆，可以把自己的歌单一起同步过来。同时，无论是网易云的歌单、MV等功能，这边也都可以无缝操作使用。", "如果做为网易云音乐的重度用户的话，那么当前版本的Alger Music就不适合长期使用了，原因在于它的功能比较简单，社交功能、歌曲下载等功能都有缺失，需要下载功能可以关注下 音乐解析 这个网站，做一个互补使用。", "做为一个开源项目，Alger Music的更新、迭代速度还不错，可以多多关注下。"], "p": [], "c": []}, "阿B听书": {"h": ["阿B听书是一个Github开源的有声小说播放器，有声书库以bilibli（B站）为基础，不登录即可搜索、收听、收藏、记录进度，没有广告、没有会员、没有弹窗，打开就能听。", "软件对B站的有声读物做了分类，可以按照广播剧、评书、相声、玄幻仙侠、名著悦读等类别进行筛选和浏览，也可以直接搜索。系统会默认过滤B站的其他内容，仅展现有声小说的相关内容。", "阿硬试了下，播放速度非常快，也很流畅，资源都是直接引用B站的服务器链接，全国的连通性非常好。与其他同类产品相比，缺点是内容不够全面，但优势也非常明显，稳定、免费、快速。如果喜欢听有声小说，非常值得体验下。"], "p": ["Github开源项目", "免登录，打开即可收听B站的有声小说", "界面暂时无广告"], "c": ["暂无明显不足"]}, "恋漫": {"h": ["恋漫是一个专注日本二次元资源的网站，内容涵盖动漫、漫画、ASMR。除了资源外，还有二次元社区模块，不过目前社区交流的帖子还较少，有使用问题可以直接提问。", "界面比较简约，功能也相对简单些，能够支持弹幕视频和缓存功能，但经过阿硬测试，弹幕的数量不多，缓存功能也需要开通会员才能使用。番剧和漫画的加载速度应该会跟地区网络有较大关系，阿硬这边的加载速度一般，虽然只有默认一条线路，但还没碰到失效的情况。", "整体来说，最大的亮点应该是一站式的二次元资源，从番剧、漫画到ASMR一站搞定，如果只是关注日本的二次元资源，恋漫是不错的选择。"], "p": ["专注日本二次元资源，内容覆盖全面：动漫、漫画、ASMR"], "c": ["暂无明显不足"]}, "小书包": {"h": ["小书包是一个基于 开源阅读 二次开发的小说阅读APP，默认即内置了200+书源，安装即用，非常方便。如果觉得书源不够多，也可自定义添加，或直接添加并使用 开源阅读 的书源。", "在阅读体验方面，同样继承了开源阅读的优点，各种该有的阅读设置也都可以自由定义，如字体、翻页效果、背景、字号等，还支持在阅读页面直接切换书源、离线缓存等。", "整体来说，作为一个开源阅读二开的APP，阿硬也陆续推荐过几款，体验上大致一样，细节上有细微差别，但都很容易上手，且内容源都可通用。"], "p": ["内容丰富，自带200+书源，同时可支持导入开源阅读书源", "支持内容离线缓存", "阅读体验佳，且页面暂时无广告"], "c": ["暂无明显不足"]}, "Storyset": {"h": ["Storyset是一个免费的矢量插画资源网站，包括商业、教育、科技等类别，可支持对插画的自定义，如颜色、元素删减、图层隐藏等，同时还可以支持动画特效生成，可以对于指定的元素进行特效生成，并且能够导出HTML、GIF动画、视频文件等多种用途的格式。", "国内的话，iconfont也能够支持插画的下载和自定义修改，不过在数量和细节上还是不如Storyset专业。不过Storyset目前仅支持海外人物的显示，不支持亚洲面孔，所以用途上有较多限制。", "关于商业授权，Storyset提供的适用于个人和商业用途，这点上很方便，不过需要注明出处，具体可以查看网站的说明。另外，Storyset的界面为英文界面，不支持中文浏览器，所以如果需要使用，请借助浏览器的翻译插件使用。"], "p": ["完全免费，可对插画做部分的自定义", "支持生成动画特效，可导出HTML、GIF动画、视频文件等", "界面暂时无广告"], "c": ["英文界面，不支持中文浏览及搜索"]}, "趣看秒播TV": {"h": ["趣看秒播TV是一款集追剧、电视直播为一天的电视端软件，影片库涵盖了电影、电视剧、综艺、动漫、少儿、纪录片、学习教育等类别的内容。相对于其他分类的内容，学习教育是该软件比较特色的内容，从小学到高中的一些视频课程都有提供，很稀缺的资源。", "除了追剧，还提供了30+的电视台直播，包括央视、卫视等，阿硬测试了下，画质普遍都是高清画质，而且切台速度还算流畅。", "与同类软件相比，趣看秒播TV没有采用TVBox的接口模式，而是自己全新开发了一套适配电视的界面，虽然成本较高，但是特色和优势都很明显，用起来也比较顺，推荐～"], "p": ["海量影片库，支持电影、电视剧、综艺、动漫、少儿、纪录片、学习教育等类别", "支持央视、卫视等30+电视台直播，画质清晰"], "c": ["有部分广告，暂不影响观看"]}, "芝士漫画": {"h": ["芝士漫画是一个可免费观看全网漫画资源的APP，支持Android、iOS设备（ios已下架），其中iOS是伪装上架的版本，需要变身才可使用（具体操作可看本页说明）。芝士漫画软件本身可以理解为和TVBox类似的空壳软件，通过添加「图源」实现订阅内容。", "作为可订阅的APP，内容通常都非常强大，支持漫画也不例外。添加图源后，常见的动漫之家、包子漫画、拷贝漫画、禁漫天堂、哔咔漫画等数十个网站的漫画内容都可以自由、免费阅读，而且支持漫画下载功能。因为资源都是订阅其他网站，所以阅读漫画时的加载速度也会有所不同。", "不过芝士漫画APP有部分的广告，而且每天需要观看一个广告视频才可解锁阅读权限。虽然说这个操作有点强制性，但整体来说影响不大。"], "p": [], "c": []}, "Kazumi": {"h": ["Kazumi是一个通过自定义规则实现全网番剧采集、在线观看的软件程序，目前已支持安卓、iOS、Windows客户端，其中iOS版本需要自签才可使用。阿硬简单实用了下，Kazumi的采集功能非常强大，如果看懂规则的话基本任何你能看到的动漫网站都可以采集。所以，安装了Kazumi客户端，基本全网的日本动漫、国产动漫、韩国动漫、美国动漫、Netflix动漫都可以随意看，真的追番神器！", "那不懂怎么写规则怎么办？Kazumi的官方默认添加添加了三个规则，如果还想要更多，还可以通过官方github库直接获取，完全不需要自己动手，非常方便。", "除了采集功能和内容强大外，Kazumi的APP本身也比较简约，没有什么多余的功能，且没有广告。支持弹幕视频、倍速播放、追番时间表等，暂时还没有投屏、影片缓存的功能。"], "p": [], "c": []}, "极光音乐TV": {"h": ["极光音乐（PrismAura）是一款Github开源的电视端音乐播放器，软件虽然没有自带资源和音源，但支持自定义音源，目前以 MusicFree 的音源为主。之前阿硬推荐过几款电视端音乐播放器都是以洛雪音源为主，两者的音源不少都是重叠的。", "从界面来说，极光音乐自带了三套界面，默认的暖金确实比较大气、美观，你也可以根据自己的喜好选择合适的外观。软件的操作比较简单，导入音源后设置下默认的音源，正常搜索和播放即可。除了遥控器外，也可以直接扫码进行手机操作。", "整体来说，界面美观、开源无广、音源丰富，是个很不错的电视音源软件，如果你平常喜欢电视上播放一些歌曲，那么一定要体验下极光音乐。"], "p": ["Github开源产品", "支持MusicFree音源", "界面暂时无广告"], "c": ["暂无明显不足"]}};
+Object.keys(DATA).forEach(cat=>{DATA[cat].forEach(g=>g.items.forEach(it=>{INDEX[it.n]={cat,grp:g.grp};}));});
+
+/* ============ 图标映射（由原站 /wp-content/uploads 图标落本地） ============ */
+const ICON = {"无名小卒":"assets/icons/icon_84.webp","漫匣":"assets/icons/icon_137.webp","宅男资源库":"assets/icons/icon_65.webp","瓜子阅读":"assets/icons/icon_245.webp","纸由我":"assets/icons/icon_346.webp","人人电影":"assets/icons/icon_71.webp","TV搜":"assets/icons/icon_83.webp","MusicFree":"assets/icons/icon_183.webp","盐选":"assets/icons/icon_257.webp","PC纯净游戏网":"assets/icons/icon_270.webp","UZ影视":"assets/icons/icon_16.webp","Emu666":"assets/icons/icon_298.webp","动漫领域":"assets/icons/icon_118.webp","Lanerc":"assets/icons/icon_108.webp","悦读":"assets/icons/icon_239.webp","GD音乐台":"assets/icons/icon_170.webp","Nivii动漫":"assets/icons/icon_105.webp","MusicEnc":"assets/icons/icon_208.webp","轻小说机翻机器人":"assets/icons/icon_249.webp","Kazumi":"assets/icons/icon_102.webp","猩球音乐":"assets/icons/icon_185.webp","CartoonGames":"assets/icons/icon_295.webp","CrazyGames":"assets/icons/icon_303.webp","海拥游戏大全":"assets/icons/icon_297.webp","Otter Music":"assets/icons/icon_172.webp","24Bit无损音乐":"assets/icons/icon_206.webp","影视仓":"assets/icons/icon_1.webp","机地游戏":"assets/icons/icon_268.webp","JOJO看报":"assets/icons/icon_263.webp","宝盒TV":"assets/icons/icon_24.webp","全球纪录片数据库":"assets/icons/icon_74.webp","歌曲客":"assets/icons/icon_200.webp","凹凹游戏库":"assets/icons/icon_271.webp","西瓜影院":"assets/icons/icon_31.webp","PP直连":"assets/icons/icon_332.webp","爱电影":"assets/icons/icon_10.webp","樱花漫剧":"assets/icons/icon_48.webp","聆阅":"assets/icons/icon_260.webp","鸭鸭歌游记":"assets/icons/icon_167.webp","橘汁视频":"assets/icons/icon_366.webp","短剧库":"assets/icons/icon_92.webp","Ceru Music":"assets/icons/icon_171.webp","佩可爱动漫":"assets/icons/icon_119.webp","番计划":"assets/icons/icon_154.webp","Reader":"assets/icons/icon_246.webp","PPnix":"assets/icons/icon_49.webp","Temp Mail":"assets/icons/icon_349.webp","flysheep资源避难所":"assets/icons/icon_267.webp","清欢短剧":"assets/icons/icon_86.webp","SeedHub":"assets/icons/icon_59.webp","西瓜卡通":"assets/icons/icon_121.webp","小蜜蜂无损音乐":"assets/icons/icon_190.webp","YesPlayMusic":"assets/icons/icon_180.webp","小企鹅":"assets/icons/icon_19.webp","FrameGrab":"assets/icons/icon_327.webp","Y8游戏":"assets/icons/icon_302.webp","musicDownload":"assets/icons/icon_186.webp","宝书阁":"assets/icons/icon_238.webp","Kox.moe":"assets/icons/icon_149.webp","云听":"assets/icons/icon_213.webp","漫自由":"assets/icons/icon_148.webp","找台词":"assets/icons/icon_98.webp","盘友圈":"assets/icons/icon_64.webp","游戏时光机":"assets/icons/icon_292.webp","GumanMusic":"assets/icons/icon_161.webp","短剧资源网":"assets/icons/icon_87.webp","KA music":"assets/icons/icon_176.webp","Next BConvert":"assets/icons/icon_357.webp","小苹果影视":"assets/icons/icon_365.webp","云鸽传送":"assets/icons/icon_338.webp","米兔音乐":"assets/icons/icon_209.webp","漫闪":"assets/icons/icon_110.webp","可阅文学网":"assets/icons/icon_229.webp","Artplayer Tool":"assets/icons/icon_323.webp","星空漫剧":"assets/icons/icon_25.webp","元力音乐":"assets/icons/icon_165.webp","爱壹帆":"assets/icons/icon_34.webp","NMOD":"assets/icons/icon_233.webp","SPlayer":"assets/icons/icon_179.webp","轻松传":"assets/icons/icon_333.webp","字幕库":"assets/icons/icon_95.webp","爱短剧":"assets/icons/icon_93.webp","音阅":"assets/icons/icon_187.webp","金牌影院":"assets/icons/icon_53.webp","包子漫画":"assets/icons/icon_139.webp","Biu":"assets/icons/icon_177.webp","漫星人":"assets/icons/icon_125.webp","读者阁":"assets/icons/icon_266.webp","极光音乐TV":"assets/icons/icon_162.webp","Mihon":"assets/icons/icon_144.webp","小叽资源":"assets/icons/icon_290.webp","Thiings":"assets/icons/icon_362.webp","Bigjpg":"assets/icons/icon_316.webp","TextSharing":"assets/icons/icon_337.webp","蛙趣单机游戏":"assets/icons/icon_280.webp","幕悦时光":"assets/icons/icon_12.webp","趣看秒播TV":"assets/icons/icon_9.webp","栗子漫画":"assets/icons/icon_134.webp","金屋电子书":"assets/icons/icon_231.webp","MYCOMIC":"assets/icons/icon_141.webp","极光无损音乐":"assets/icons/icon_205.webp","云瑶盘搜":"assets/icons/icon_66.webp","全盘搜索":"assets/icons/icon_57.webp","mobi图书网":"assets/icons/icon_230.webp","Breeze":"assets/icons/icon_128.webp","阿B听书":"assets/icons/icon_259.webp","123apps":"assets/icons/icon_322.webp","压缩":"assets/icons/icon_319.webp","剧迷TV":"assets/icons/icon_13.webp","我爱无损音乐网":"assets/icons/icon_196.webp","iLovePDF":"assets/icons/icon_342.webp","稿定设计":"assets/icons/icon_306.webp","洛雪TV":"assets/icons/icon_40.webp","LX Music TV":"assets/icons/icon_166.webp","瑞丢网络收音机":"assets/icons/icon_217.webp","热剧搜索":"assets/icons/icon_79.webp","松子影视":"assets/icons/icon_22.webp","picDone!":"assets/icons/icon_312.webp","有漫":"assets/icons/icon_129.webp","影视搜":"assets/icons/icon_82.webp","好读":"assets/icons/icon_220.webp","九册无损音乐":"assets/icons/icon_197.webp","在线DOS游戏":"assets/icons/icon_301.webp","人人影视分享站":"assets/icons/icon_62.webp","iMSDN":"assets/icons/icon_339.webp","元气听书":"assets/icons/icon_258.webp","钛盘":"assets/icons/icon_331.webp","MyDouyin":"assets/icons/icon_4.webp","FC图库":"assets/icons/icon_276.webp","万本小说":"assets/icons/icon_255.webp","i导航解析器":"assets/icons/icon_326.webp","哔哩轻小说":"assets/icons/icon_251.webp","AirPortal":"assets/icons/icon_335.webp","恋漫":"assets/icons/icon_116.webp","Poki小游戏":"assets/icons/icon_304.webp","即时传":"assets/icons/icon_334.webp","一隅听音":"assets/icons/icon_181.webp","笔趣阁":"assets/icons/icon_237.webp","爱看":"assets/icons/icon_27.webp","剧踪影院":"assets/icons/icon_43.webp","trace.moe":"assets/icons/icon_155.webp","番组放送":"assets/icons/icon_157.webp","挽离漫画":"assets/icons/icon_132.webp","轻漫岛":"assets/icons/icon_131.webp","Bangumi番组计划":"assets/icons/icon_156.webp","TVBox":"assets/icons/icon_2.webp","蛋播星球":"assets/icons/icon_14.webp","黑豆短剧":"assets/icons/icon_90.webp","摇摇机":"assets/icons/icon_291.webp","MD3Music":"assets/icons/icon_175.webp","Anime Garden":"assets/icons/icon_151.webp","番茄酱影视":"assets/icons/icon_36.webp","小鱼资源库":"assets/icons/icon_274.webp","鹿鸣川":"assets/icons/icon_226.webp","No视频":"assets/icons/icon_30.webp","Trae AI编程":"assets/icons/icon_311.webp","TGVideoDown":"assets/icons/icon_353.webp","DeepL翻译":"assets/icons/icon_310.webp","影视大全":"assets/icons/icon_42.webp","牛番":"assets/icons/icon_114.webp","射手网(伪)":"assets/icons/icon_96.webp","老机库":"assets/icons/icon_277.webp","泽索搜":"assets/icons/icon_73.webp","QuoDB":"assets/icons/icon_99.webp","全客看剧指南":"assets/icons/icon_85.webp","FlowPick":"assets/icons/icon_350.webp","图改改":"assets/icons/icon_315.webp","食用手册":"assets/icons/icon_352.webp","PiliPlus":"assets/icons/icon_124.webp","八零电子书":"assets/icons/icon_254.webp","马克配音":"assets/icons/icon_320.webp","漫小社":"assets/icons/icon_136.webp","奇酷音乐":"assets/icons/icon_178.webp","Zoom Earth":"assets/icons/icon_354.webp","囧次元":"assets/icons/icon_106.webp","厂长资源":"assets/icons/icon_33.webp","Freegame":"assets/icons/icon_299.webp","听中国听书":"assets/icons/icon_262.webp","动听无损音乐":"assets/icons/icon_192.webp","SubHD":"assets/icons/icon_94.webp","酷漫星":"assets/icons/icon_135.webp","时光图书馆":"assets/icons/icon_265.webp","XHYGAME":"assets/icons/icon_289.webp","Smallpdf":"assets/icons/icon_343.webp","低调影视":"assets/icons/icon_46.webp","SoBooks":"assets/icons/icon_232.webp","野野游戏公会":"assets/icons/icon_283.webp","AFAN":"assets/icons/icon_115.webp","MoeKoe Music":"assets/icons/icon_174.webp","识典古籍":"assets/icons/icon_224.webp","熊猫无损音乐":"assets/icons/icon_193.webp","音乐岛":"assets/icons/icon_198.webp","OO搜盘":"assets/icons/icon_68.webp","Switch520":"assets/icons/icon_286.webp","荔枝悦书":"assets/icons/icon_243.webp","Look Scanned":"assets/icons/icon_340.webp","心动视界":"assets/icons/icon_6.webp","4K影视":"assets/icons/icon_15.webp","Lucida":"assets/icons/icon_189.webp","AudioBook Bay":"assets/icons/icon_261.webp","VeneraNext":"assets/icons/icon_133.webp","云风阅读":"assets/icons/icon_240.webp","PlayZip":"assets/icons/icon_275.webp","EchoMusic":"assets/icons/icon_173.webp","耽美小说":"assets/icons/icon_250.webp","Txt2Epub":"assets/icons/icon_355.webp","TinyPNG":"assets/icons/icon_318.webp","海搜":"assets/icons/icon_70.webp","TempMail100":"assets/icons/icon_351.webp","追影":"assets/icons/icon_52.webp","星河音乐TV":"assets/icons/icon_163.webp","喵次元动画":"assets/icons/icon_120.webp","哔哔音乐":"assets/icons/icon_184.webp","小书包":"assets/icons/icon_244.webp","糖果无损":"assets/icons/icon_195.webp","PisaMusic":"assets/icons/icon_159.webp","凡客TV":"assets/icons/icon_47.webp","好搜短剧屋":"assets/icons/icon_88.webp","喵闪字库":"assets/icons/icon_359.webp","书荒阅读":"assets/icons/icon_236.webp","Z-Library":"assets/icons/icon_219.webp","Wormhole":"assets/icons/icon_336.webp","凤梨音乐":"assets/icons/icon_201.webp","小妖怪分享":"assets/icons/icon_269.webp","取文件":"assets/icons/icon_329.webp","雨鹿阅读":"assets/icons/icon_127.webp","Alger Music":"assets/icons/icon_182.webp","Removebg":"assets/icons/icon_317.webp","酷影聚":"assets/icons/icon_41.webp","JJ搜":"assets/icons/icon_75.webp","拾光集":"assets/icons/icon_26.webp","飞库文学网":"assets/icons/icon_227.webp","LX FM":"assets/icons/icon_211.webp","蒸汽游戏宝库":"assets/icons/icon_287.webp","追剧达人":"assets/icons/icon_20.webp","云播TV":"assets/icons/icon_38.webp","Game盒":"assets/icons/icon_281.webp","GYing":"assets/icons/icon_58.webp","Cmbok":"assets/icons/icon_130.webp","稿定PPT":"assets/icons/icon_309.webp","33台词":"assets/icons/icon_97.webp","Audio Convert":"assets/icons/icon_321.webp","vivyTV":"assets/icons/icon_117.webp","短剧查查网":"assets/icons/icon_89.webp","小柚子":"assets/icons/icon_23.webp","肥猫追剧":"assets/icons/icon_80.webp","Byrutor":"assets/icons/icon_284.webp","Z2H字帖":"assets/icons/icon_345.webp","Crx搜搜":"assets/icons/icon_360.webp","51软件":"assets/icons/icon_361.webp","洛雪音乐":"assets/icons/icon_158.webp","XDGAME":"assets/icons/icon_279.webp","yikm游戏":"assets/icons/icon_296.webp","毒舌电影":"assets/icons/icon_55.webp","NS头号玩家":"assets/icons/icon_273.webp","顶点小说":"assets/icons/icon_247.webp","注视影视":"assets/icons/icon_29.webp","哈基米游戏":"assets/icons/icon_278.webp","片库":"assets/icons/icon_56.webp","芝士游戏":"assets/icons/icon_272.webp","文叔叔":"assets/icons/icon_330.webp","随身FM":"assets/icons/icon_214.webp","曼波音乐":"assets/icons/icon_191.webp","Fly音乐-Plus":"assets/icons/icon_168.webp","A控屋":"assets/icons/icon_81.webp","AuvFun":"assets/icons/icon_113.webp","书籍知识库":"assets/icons/icon_223.webp","漫音社":"assets/icons/icon_207.webp","宝库一号":"assets/icons/icon_288.webp","猫猫影视":"assets/icons/icon_8.webp","看看记":"assets/icons/icon_28.webp","盘搜":"assets/icons/icon_63.webp","AnyShort":"assets/icons/icon_50.webp","ClassicJoy Games":"assets/icons/icon_293.webp","oldswf":"assets/icons/icon_294.webp","老画报":"assets/icons/icon_264.webp","LightNovelReader":"assets/icons/icon_248.webp","我能搜":"assets/icons/icon_91.webp","菠萝漫画":"assets/icons/icon_140.webp","PDF24":"assets/icons/icon_341.webp","我不是盐神":"assets/icons/icon_256.webp","溜声音乐":"assets/icons/icon_199.webp","瓜子影视":"assets/icons/icon_363.webp","计算器3000":"assets/icons/icon_344.webp","Convertio":"assets/icons/icon_356.webp","次元城动画":"assets/icons/icon_111.webp","5song无损音乐网":"assets/icons/icon_204.webp","轻小说文库":"assets/icons/icon_235.webp","暴走VR":"assets/icons/icon_285.webp","爱下电子书":"assets/icons/icon_242.webp","开开无损音乐":"assets/icons/icon_203.webp","大师兄影视":"assets/icons/icon_18.webp","Olib":"assets/icons/icon_218.webp","咕噜咕噜":"assets/icons/icon_11.webp","太乙电影":"assets/icons/icon_45.webp","GGPan":"assets/icons/icon_76.webp","HiFiNi无损音乐":"assets/icons/icon_202.webp","Omofun":"assets/icons/icon_109.webp","茶杯虎":"assets/icons/icon_39.webp","集美评小说":"assets/icons/icon_253.webp","找剧":"assets/icons/icon_51.webp","小力盘":"assets/icons/icon_222.webp","Sao.fm":"assets/icons/icon_216.webp","剧多多":"assets/icons/icon_78.webp","剧荒":"assets/icons/icon_69.webp","movtor":"assets/icons/icon_44.webp","读书派":"assets/icons/icon_221.webp","Goty Rank":"assets/icons/icon_305.webp","漫本":"assets/icons/icon_147.webp","DataTool":"assets/icons/icon_325.webp","KK小站":"assets/icons/icon_77.webp","开源阅读":"assets/icons/icon_234.webp","书格":"assets/icons/icon_225.webp","电子书之家":"assets/icons/icon_228.webp","拷贝漫画":"assets/icons/icon_142.webp","动漫共和国":"assets/icons/icon_103.webp","Any Listen":"assets/icons/icon_164.webp","爱追剧":"assets/icons/icon_37.webp","青听音乐":"assets/icons/icon_160.webp","小鹿快看":"assets/icons/icon_7.webp","动漫窝":"assets/icons/icon_126.webp","小柠檬":"assets/icons/icon_21.webp","24小时邮箱":"assets/icons/icon_347.webp","Animius":"assets/icons/icon_107.webp","VIP视频解析接口":"assets/icons/icon_35.webp","ACG.RIP":"assets/icons/icon_150.webp","IFN影视":"assets/icons/icon_54.webp","小旋风收音机":"assets/icons/icon_212.webp","FileUnzip":"assets/icons/icon_348.webp","蜜柑计划":"assets/icons/icon_153.webp","魔力音乐":"assets/icons/icon_169.webp","九霄中文网":"assets/icons/icon_241.webp","G站漫画":"assets/icons/icon_143.webp","白鸟社":"assets/icons/icon_122.webp","梨子乐游戏":"assets/icons/icon_282.webp","芝士漫画":"assets/icons/icon_138.webp","POMO 4K":"assets/icons/icon_60.webp","超级简历":"assets/icons/icon_307.webp","ZY Player":"assets/icons/icon_3.webp","LIBVIO":"assets/icons/icon_32.webp","图片拼接":"assets/icons/icon_314.webp","Aconvert":"assets/icons/icon_358.webp","菲特动漫":"assets/icons/icon_152.webp","Flash保存计划":"assets/icons/icon_300.webp","HGTV":"assets/icons/icon_5.webp","动感酷音乐网":"assets/icons/icon_194.webp","鬼话连篇":"assets/icons/icon_252.webp","爱图表":"assets/icons/icon_308.webp","云盘搜":"assets/icons/icon_67.webp","美剧粉":"assets/icons/icon_61.webp","效率工坊":"assets/icons/icon_324.webp","Animeko":"assets/icons/icon_101.webp","FM365网络收音机":"assets/icons/icon_215.webp","泰圈":"assets/icons/icon_17.webp","LANDrop":"assets/icons/icon_328.webp","Komiic漫画":"assets/icons/icon_146.webp","青空次元":"assets/icons/icon_112.webp","粤漫之家":"assets/icons/icon_123.webp","heibai弹幕":"assets/icons/icon_104.webp","西瓜影视":"assets/icons/icon_364.webp","布谷音乐":"assets/icons/icon_210.webp","AniCh动漫弹幕网":"assets/icons/icon_100.webp","简耽":"assets/icons/icon_145.webp","水印宝":"assets/icons/icon_313.webp","QQ音速网":"assets/icons/icon_188.webp","爱盼":"assets/icons/icon_72.webp"};
+
+/* ============ 状态 ============ */
+let curCat="all", curSub="全部", keyword="";
+function clearSearch(){ keyword=""; const si=document.getElementById("searchInput"); if(si) si.value=""; }
+
+/* ============ 渲染 ============ */
+function renderCats(){
+  const el=document.getElementById("catScroll");
+  const nav=[{id:"all",name:"全部"},...MAJORS];
+  el.innerHTML=nav.map(c=>`<button class="cat-chip ${c.id===curCat?'active':''}" data-id="${c.id}">${c.name}</button>`).join("");
+  el.querySelectorAll(".cat-chip").forEach(b=>b.onclick=()=>{clearSearch();curCat=b.dataset.id;curSub="全部";renderAll();});
+}
+
+function subsOf(major){
+  const groups=new Set(["全部"]);
+  majorCats(major).forEach(cat=>{(DATA[cat]||[]).forEach(g=>groups.add(g.grp));});
+  return [...groups];
+}
+
+function majorItems(mid){
+  const out=[];
+  majorCats(mid).forEach(cat=>{(DATA[cat]||[]).forEach(g=>g.items.forEach(it=>out.push(it)));});
+  return out;
+}
+
+function renderSubs(){
+  const el=document.getElementById("subBar");
+  if(curCat==="all"){
+    el.innerHTML=MAJORS.map(m=>`<button class="sub-chip ${m.id===curSub?'active':''}" data-id="${m.id}">${m.name}</button>`).join("");
+    el.querySelectorAll(".sub-chip").forEach(b=>b.onclick=()=>{clearSearch();curSub="全部";curCat=b.dataset.id;renderAll();});
+  }else{
+    el.innerHTML=subsOf(curCat).map(s=>`<button class="sub-chip ${s===curSub?'active':''}" data-s="${s}">${s}</button>`).join("");
+    el.querySelectorAll(".sub-chip").forEach(b=>b.onclick=()=>{clearSearch();curSub=b.dataset.s;renderAll();});
+  }
+}
+
+function match(it){
+  if(keyword){
+    const k=keyword.toLowerCase();
+    return (it.n+it.d+(it.p||[]).join("")).toLowerCase().includes(k);
+  }
+  return true;
+}
+
+function iconFallback(ch){return `<span class="icon-fb">${ch}</span>`}
+function iconHTML(n){
+  const p=ICON[n];
+  if(p) return `<img class="icon-img" src="${p}" alt="${n}" onerror="this.replaceWith(window.iconFallback('${(n||'软').slice(0,1).replace(/'/g,'')}'))">`;
+  return iconFallback((n||'软').slice(0,1));
+}
+
+function cardHTML(it, grp, origCat){
+  const type=entryType(origCat, grp);
+  const medium=entryMedium(it, origCat);
+  const netTag=isNet(it)?`<span class="tag net">网盘</span>`:"";
+  const medTag=isNet(it)?"":`<span class="tag med ${mediumCls(medium)}">${medium}</span>`;
+  const tags=`<span class="tag type ${typeCls(origCat, grp)}">${type}</span>${netTag}${medTag}`;
+  return `<div class="card" data-id="${it.n}">
+    <div class="icon">${iconHTML(it.n)}</div>
+    <div class="info">
+      <div class="name">${it.n}</div>
+      <div class="desc">${it.d||""}</div>
+      <div class="tags">${tags}</div>
+    </div>
+  </div>`;
+}
+
+function renderMain(){
+  const main=document.getElementById("main");
+  let html="";
+  let any=false;
+  if(curCat==="all"){
+    /* 全部视图：每个大类最多展示 20 个 */
+    MAJORS.forEach(m=>{
+      const items=majorItems(m.id).filter(match).slice(0,20);
+      if(!items.length) return;
+      any=true;
+      html+=`<div class="section-title">${m.name}<span class="count">${items.length}</span></div><div class="grid">${items.map(it=>{const ix=INDEX[it.n]||{};return cardHTML(it,ix.grp||"",ix.cat||"");}).join("")}</div>`;
+    });
+  }else{
+    const cats=majorCats(curCat);
+    cats.forEach(origCat=>{
+      (DATA[origCat]||[]).forEach(g=>{
+        if(curSub!=="全部" && g.grp!==curSub) return;
+        const items=g.items.filter(match);
+        if(!items.length) return;
+        any=true;
+        html+=`<div class="section-title">${g.grp}<span class="count">${items.length}</span></div><div class="grid">${items.map(it=>cardHTML(it,g.grp,origCat)).join("")}</div>`;
+      });
+    });
+    if(cats.includes("ios")){
+      html=`<div class="note">使用须知：提示无法下载即代表已失效；部分 APP 有地区或网络限制，变身失败请切换网络再试；建议使用 Safari 浏览。<b>网盘/蓝奏类安装包链接已按要求不沿用</b>，仅作"网盘"标记。</div>`+html;
+    }
+  }
+  main.innerHTML=any?html:`<div class="empty">没有匹配的条目</div>`;
+  main.querySelectorAll(".card").forEach(c=>{
+    c.onclick=()=>openDetail(findItem(c.dataset.id));
+  });
+}
+
+function findItem(name){
+  const cats=curCat==="all"?Object.keys(DATA):majorCats(curCat);
+  for(const cat of cats){const f=(DATA[cat]||[]).flatMap(g=>g.items).find(i=>i.n===name);if(f)return f;}
+  for(const cat of Object.keys(DATA)){const f=(DATA[cat]||[]).flatMap(g=>g.items).find(i=>i.n===name);if(f)return f;}
+  return null;
+}
+
+/* ============ 详情 ============ */
+function openDetail(it){
+  if(!it) return;
+  const d=document.getElementById("detail");
+  const meta=it.meta||{};
+  const stars=it.star?`<span class="stars">${"★".repeat(it.star)}${"☆".repeat(5-it.star)}</span>`:"";
+  const idx=INDEX[it.n]||{};
+  const grp=idx.grp||"";
+  const origCat=idx.cat||"video";
+  const type=entryType(origCat, grp);
+  const medium=entryMedium(it, origCat);
+  let links="";
+  if(isNet(it)){
+    links=`<div class="net-btns">
+      <button class="net-btn quark" disabled title="链接待接入">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5.5a6.5 6.5 0 1 0 6.5 6.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M12 8.5v3.5l2.6 1.7" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>夸克网盘
+      </button>
+      <button class="net-btn baidu" disabled title="链接待接入">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7.2 17.5a3.8 3.8 0 0 1-.6-7.56A4.8 4.8 0 0 1 15.8 9a4.3 4.3 0 0 1 1.7 8.5H7.2z" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg>百度网盘
+      </button>
+    </div>`;
+  }else if(it.u && /^https?:\/\//i.test(it.u) && !it.u.includes("/site/")){
+    let host=it.u;
+    try{host=new URL(it.u).host;}catch(e){}
+    const safeUrl=it.u.replace(/"/g,"%22").replace(/&/g,"&amp;");
+    const safeCopy=it.u.replace(/'/g,"\\'");
+    links=`<div class="link-row"><div class="lr-name">访问入口</div><div class="lr-actions"><button class="btn ghost" onclick="copyText('${safeCopy}')">复制链接</button><a class="btn" href="${safeUrl}" target="_blank" rel="noopener noreferrer">前往网站</a></div></div>`;
+  }else if(it.u){
+    links=`<div class="link-row"><div><div class="lr-name">访问入口</div><div class="lr-desc">${medium}；外部跳转暂未开放</div></div><button class="btn disabled">待接入</button></div>`;
+  }
+  const showDonate=!!links && (isNet(it) || (it.u && /^https?:\/\//i.test(it.u) && !it.u.includes("/site/")));
+  const donateBlock=showDonate?`<div class="donate-card"><img src="${DONATE_QR_URL}" alt="打赏二维码"><div class="donate-caption">制作不易<br>求支付宝打赏</div></div>`:"";
+  let metaRows="";
+  const map=[["伪装上架名",meta.disguise],["推荐指数",stars],["iPad适配",meta.ipad],["iOS版本",meta.ver],["变身方法",meta.way],["特别提示",meta.tip],["投稿用户",meta.by],["其他版本",meta.net]];
+  map.forEach(([k,v])=>{if(v)metaRows+=`<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`;});
+  if(meta.code) metaRows+=`<div class="row"><span class="k">变身代码</span><span class="v"><div class="code-box">${meta.code}</div><button class="copy-btn" onclick="copyText('${meta.code.replace(/'/g,"\\'")}')">一键复制</button></span></div>`;
+
+  const detNet=isNet(it)?`<span class="tag net">网盘</span>`:"";
+  const detMed=isNet(it)?"":`<span class="tag med ${mediumCls(medium)}">${medium}</span>`;
+  const tags=`<span class="tag type ${typeCls(origCat, grp)}">${type}</span>${detNet}${detMed}`;
+  const netChip=isNet(it)?`<span class="chip net">网盘</span>`:"";
+  const detChip=isNet(it)?"":`<span class="chip ${mediumCls(medium)}">${medium}</span>`;
+  const chips=`<span class="chip ${typeCls(origCat, grp)}">${type}</span>${netChip}${detChip}`;
+  const det=DETAIL[it.n]||{};
+  const hard=det.h||[];
+  const pros=(det.p&&det.p.length)?det.p:(meta.pros||[]);
+  const cons=(det.c&&det.c.length)?det.c:(meta.cons||[]);
+  const prosCons=(pros.length||cons.length)?`<div class="pros-cons">
+    ${pros.length?`<div class="pc"><b class="ok">优势</b><ul>${pros.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+    ${cons.length?`<div class="pc"><b class="warn">不足</b><ul>${cons.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+  </div>`:"";
+  const hardBlock=hard.length?`<div class="d-block"><h4>宝藏说</h4>${hard.map(x=>`<p>${x}</p>`).join("")}${prosCons}</div>`:"";
+
+  d.innerHTML=`
+   <div class="detail-head"><button class="back" onclick="closeDetail()">‹</button><div style="font-weight:700">资源详情</div></div>
+   <div class="detail-body">
+     <div class="d-hero">
+       <div class="d-icon">${iconHTML(it.n)}</div>
+       <div class="d-head">
+         <div class="d-name">${it.n}</div>
+         <div class="d-sub">${it.d||""}</div>
+         <div class="d-meta">${chips}</div>
+       </div>
+     </div>
+     <div class="d-block"><h4>宝藏简介</h4><p>${it.d||"暂无介绍。"}</p>${hard.length?"":prosCons}</div>
+     ${hardBlock}
+     ${meta.access?`<div class="d-block"><h4>访问说明</h4><p>${meta.access}</p></div>`:""}
+     <div class="d-block"><h4>${isNet(it)?"下载入口":"接入入口"}</h4><div class="entry-wrap"><div class="link-list">${links||'<div class="empty">暂无直达链接</div>'}</div>${donateBlock}</div></div>
+     <div class="d-block"><h4>标签</h4><div class="d-tags">${tags}</div></div>
+     ${metaRows?`<div class="d-block"><h4>档案信息</h4><div class="ios-card">${metaRows}</div></div>`:""}
+     <div class="note" style="margin-top:18px">本详情页为本站自有展示，暂不提供外部跳转；资源可用性、版本与入口以后续本站对接为准。</div>
+   </div>`;
+  document.getElementById("listView").hidden=true;
+  d.classList.remove("leaving");
+  d.hidden=false;
+  window.scrollTo(0,0);
+}
+let detailClosing=false;
+function closeDetail(){
+  if(detailClosing) return;
+  detailClosing=true;
+  const d=document.getElementById("detail");
+  d.classList.add("leaving");
+  setTimeout(()=>{
+    d.classList.remove("leaving");
+    d.hidden=true;
+    document.getElementById("listView").hidden=false;
+    detailClosing=false;
+    window.scrollTo(0,0);
+  },260);
+}
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+const DONATE_QR_URL='assets/donate-qr.jpg';
+
+function copyText(t){
+  navigator.clipboard?.writeText(t).then(()=>alert("已复制")).catch(()=>{
+    const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();alert("已复制");
+  });
+}
+
+/* ============ 搜索 ============ */
+document.getElementById("searchInput").addEventListener("input",e=>{keyword=e.target.value.trim();renderMain();});
+
+/* 去除壳层注入的顶部工具栏 / AI 水印 / 评论挂件（含跨源 iframe、直接挂载节点与 shadow DOM） */
+(function hideShell(){
+  const badCls=/watermark|ccm-header|ccm-|miaoda|ai-generate|header-restore/i;
+  const badTxt=/豆包|AI生成|人工智能生成|AI 生成/i;
+  const badAria=/显示工具栏|展开评论|收起工具栏|全屏|Show toolbar/i;
+  function kill(el){try{el.style.display='none';el.style.width='0';el.style.height='0';el.style.border='0';}catch(e){}}
+  function hideIframes(root){
+    root.querySelectorAll('iframe').forEach(f=>{
+      const id=f.id||"",src=f.src||"";
+      if(id.indexOf('miaoda')>-1||src.indexOf('comment.doubao')>-1||src.indexOf('comment.feishu')>-1||src.indexOf('comment.doubao.link')>-1) kill(f);
+    });
+  }
+  function scan(root){
+    hideIframes(root);
+    root.querySelectorAll('*').forEach(el=>{
+      if(el.closest && el.closest('.comments')) return;
+      const cls=String(el.className||"");
+      const aria=el.getAttribute?.('aria-label')||"";
+      if(badCls.test(cls)||badAria.test(aria)){kill(el);}
+      if(el.shadowRoot){
+        if(badTxt.test(el.shadowRoot.textContent||"")) kill(el);
+        scan(el.shadowRoot);
+      }
+    });
+  }
+  function run(){try{scan(document);}catch(e){}}
+  run();setTimeout(run,400);setTimeout(run,1200);setTimeout(run,2500);
+  try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label','style']});}catch(e){}
+})();
+
+function renderAll(){renderCats();renderSubs();renderMain();}
+renderAll();
+</script>
+</body>
+</html>
