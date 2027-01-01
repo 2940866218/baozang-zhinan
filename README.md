@@ -2,7 +2,7 @@
 
 > A pure static resource navigation directory, dark mode, responsive across desktop, mobile and tablet.
 
-🔗 Live site: https://2940866218.github.io/baozang-zhinan/
+🔗 Live site: https://DovanZ.github.io/baozang-zhinan/
 
 ## Categories
 
